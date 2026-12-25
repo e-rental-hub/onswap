@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import BottomNav from '@/components/layout/BottomNav';
@@ -531,7 +532,7 @@ export default function ExpressPage() {
             </div>
 
             <p style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', marginTop: '12px' }}>
-              By confirming you agree to the Express Trade terms.
+              By confirming you agree to our <Link href="/terms" style={{ textDecoration: 'underline' }}>Terms of Service</Link>.
             </p>
           </>
         )}

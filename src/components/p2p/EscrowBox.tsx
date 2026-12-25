@@ -9,6 +9,7 @@ interface Props {
 const statusConfig = {
   pending: { icon: '⏳', label: 'Pending Lock', color: 'text-yellow-400', bg: 'rgba(234,179,8,0.08)', border: 'rgba(234,179,8,0.2)',  pulse: false },
   locked: { icon: '🔒', label: 'Pi Locked in Escrow', color: 'text-orange-400', bg: 'rgba(249,115,22,0.08)', border: 'rgba(249,115,22,0.25)', pulse: true },
+  releasing: { icon: '⏳', label: 'Releasing Pi', color: 'text-yellow-400', bg: 'rgba(234,179,8,0.08)', border: 'rgba(234,179,8,0.2)', pulse: true },
   released: { icon: '✅', label: 'Pi Released', color: 'text-green-400', bg: 'rgba(34,197,94,0.08)', border: 'rgba(34,197,94,0.25)',  pulse: false },
   refunded: { icon: '↩️', label: 'Pi Refunded', color: 'text-gray-400', bg: 'rgba(113,113,122,0.08)', border: 'rgba(113,113,122,0.25)', pulse: false },
 };
@@ -51,6 +52,8 @@ export default function EscrowBox({ escrow, nairaAmount }: Props) {
       <p className="text-xs mt-3" style={{ color: 'var(--text-muted)' }}>
         {escrow.status === 'locked'
           ? 'Pi is safely held in escrow. It will be released once the seller confirms payment receipt.'
+          : escrow.status === 'releasing'
+          ? 'Pi is being sent to the buyer. This usually takes a few minutes at most.'
           : escrow.status === 'released'
           ? 'Pi has been successfully transferred to the buyer.'
           : escrow.status === 'refunded'

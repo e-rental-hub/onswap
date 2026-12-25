@@ -48,7 +48,7 @@ export default function OrderChat({ orderId, messages, currentUser, onNewMessage
       <div className="px-4 py-3 border-b flex items-center gap-2" style={{ borderColor: 'var(--border-subtle)' }}>
         <div className="w-2 h-2 rounded-full bg-green-400"></div>
         <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Order Chat</span>
-        <span className="text-xs ml-auto" style={{ color: 'var(--text-muted)' }}>End-to-end secured</span>
+        <span className="text-xs ml-auto" style={{ color: 'var(--text-muted)' }}>May be reviewed in disputes</span>
       </div>
 
       {/* Messages */}

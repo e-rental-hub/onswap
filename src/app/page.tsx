@@ -107,7 +107,11 @@ export default function HomePage() {
       </section>
 
       <footer className="border-t py-8 text-center text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
-        onSwap · Not affiliated with Pi Network Core Team · Trade at your own discretion
+        <p>onSwap · Not affiliated with Pi Network Core Team · Trade at your own discretion</p>
+        <p className="mt-3 flex justify-center gap-5" style={{ color: 'var(--text-secondary)' }}>
+          <Link href="/terms" className="underline">Terms of Service</Link>
+          <Link href="/privacy" className="underline">Privacy Policy</Link>
+        </p>
       </footer>
     </div>
   );

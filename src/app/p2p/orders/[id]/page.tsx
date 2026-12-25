@@ -275,7 +275,8 @@ export default function OrderDetailPage() {
                   }}>
                     {order.escrow.status === 'locked'   ? 'Pi Locked in Escrow' :
                      order.escrow.status === 'released' ? 'Pi Released to Buyer' :
-                     order.escrow.status === 'refunded' ? 'Pi Refunded'         : 'Pending Lock'}
+                     order.escrow.status === 'refunded' ? 'Pi Refunded'         :
+                     order.escrow.status === 'releasing' ? 'Releasing Pi'       : 'Pending Lock'}
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
                     π{order.escrow.piAmount.toFixed(4)} · 
@@ -454,7 +455,7 @@ export default function OrderDetailPage() {
                 <StepRow n={1} label="Order Created"
                   done={true} />
                 <StepRow n={2} label="Pi Locked in Escrow"
-                  done={['locked','released'].includes(order.escrow.status)}
+                  done={['locked','releasing','released'].includes(order.escrow.status)}
                   active={order.escrow.status === 'pending'} />
                 <StepRow n={3} label="Buyer Sends Payment"
                   done={['payment_sent','completed'].includes(order.status)}
@@ -480,7 +481,13 @@ export default function OrderDetailPage() {
                 )}
 
                 {/* ── Seller: release Pi ── */}
-                {isSeller && order.status === 'payment_sent' && (
+                {order.status === 'payment_sent' && order.escrow.status === 'releasing' && (
+                  <div className="text-sm p-3 rounded-lg text-center"
+                    style={{ background: 'rgba(234,179,8,0.07)', color: '#facc15', border: '1px solid rgba(234,179,8,0.15)' }}>
+                    ⏳ Pi is being sent. This page updates by itself, usually within a few minutes.
+                  </div>
+                )}
+                {isSeller && order.status === 'payment_sent' && order.escrow.status !== 'releasing' && (
                   <div className="space-y-2">
                     <div className="text-xs p-3 rounded-lg"
                       style={{ background: 'rgba(34,197,94,0.07)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.15)' }}>
@@ -500,7 +507,7 @@ export default function OrderDetailPage() {
                     ⏳ Waiting for buyer to send payment…
                   </div>
                 )}
-                {isBuyer && order.status === 'payment_sent' && (
+                {isBuyer && order.status === 'payment_sent' && order.escrow.status !== 'releasing' && (
                   <div className="text-sm p-3 rounded-lg text-center"
                     style={{ background: 'rgba(99,102,241,0.07)', color: '#a5b4fc', border: '1px solid rgba(99,102,241,0.15)' }}>
                     ⏳ Payment confirmed. Waiting for seller to release Pi…
