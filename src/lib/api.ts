@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { NewPaymentMethodDetail, PaymentMethodDetail, PaymentInfo, PiWalletAddress, NewPiWalletAddress, PaymentMethodEnum, AdTypeEnum, AdType, PaymentMethodType, CurrencyEnum, INotificationSettings } from '@/types';
+import { NewPaymentMethodDetail, PaymentMethodDetail, PaymentInfo, PiWalletAddress, NewPiWalletAddress, PaymentMethodEnum, AdTypeEnum, AdType, PaymentMethodType, CurrencyEnum, INotificationSettings, DisputeDecision, DisputeResponse, DisputeSummary } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
@@ -156,4 +156,17 @@ export const notificationsApi = {
     }),
   
   getSettings: () => apiClient.get('/notifications/settings'),
+};
+
+// ─── Admin ────────────────────────────────────────────────────────────────────
+
+export const adminApi = {
+  getDisputes: (status: 'open' | 'resolved') =>
+    apiClient.get<{ orders: DisputeSummary[]; total: number }>('/admin/disputes', { params: { status } }),
+  getDispute: (id: string) => apiClient.get<DisputeResponse>(`/admin/disputes/${id}`),
+  messageTraders: (id: string, content: string) =>
+    apiClient.post<DisputeResponse>(`/admin/disputes/${id}/messages`, { content }),
+  // Releasing Pi waits for the blockchain, like ordersApi.updateStatus
+  resolveDispute: (id: string, data: { decision: DisputeDecision; reason: string }) =>
+    apiClient.post<DisputeResponse>(`/admin/disputes/${id}/resolve`, data, { timeout: 90_000 }),
 };
