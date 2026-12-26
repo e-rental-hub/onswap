@@ -251,7 +251,7 @@ export interface ExpressDesk {
 export type ExpressDeskOrder =
   Pick<Order, '_id' | 'piAmount' | 'nairaAmount' | 'currency' | 'status' | 'paymentDeadline' | 'createdAt'>
   & { buyer: string; seller: string; express: NonNullable<Order['express']> };
-export interface ExpressDeskResponse { desks: ExpressDesk[]; orders: ExpressDeskOrder[] }
+export interface ExpressDeskResponse { desk: ExpressDesk | null; orders: ExpressDeskOrder[] }
 
 export interface ExpressMarketSettings { enabled: boolean; buyMargin: number; sellMargin: number; minPi: number; maxPi: number }
 export type ExpressAdminMarket = ExpressMarketSettings & {

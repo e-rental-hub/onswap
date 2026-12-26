@@ -6,7 +6,7 @@ import AdminTabs from '@/components/admin/AdminTabs';
 import { useAdmin } from '@/hooks/useAdmin';
 import { useAuth } from '@/hooks/useAuth';
 import { expressApi } from '@/lib/api';
-import { getCurrencySymbol } from '@/lib/constants';
+import { CURRENCIES, getCurrencySymbol } from '@/lib/constants';
 import { apiError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 import { CurrencyEnum, ExpressAdminMarket, ExpressAdminResponse, ExpressAdminTrader } from '@/types';
@@ -136,7 +136,7 @@ export default function AdminExpressPage() {
   const [data, setData]         = useState<ExpressAdminResponse | null>(null);
   const [error, setError]       = useState('');
   const [username, setUsername] = useState('');
-  const [currency, setCurrency] = useState<CurrencyEnum>(CurrencyEnum.NGN);
+  const [added, setAdded]       = useState<{ username: string; currency: CurrencyEnum } | null>(null);
   const [addError, setAddError] = useState('');
 
   const load = useCallback(async () => {
@@ -165,9 +165,13 @@ export default function AdminExpressPage() {
 
   const add = async (e: FormEvent) => {
     e.preventDefault();
-    const problem = await save(expressApi.addTrader(username.trim(), currency));
+    setAdded(null);
+    const request = expressApi.addTrader(username.trim());
+    const problem = await save(request);
     setAddError(problem);
-    if (!problem) setUsername('');
+    if (problem) return;
+    setAdded((await request).data.added);
+    setUsername('');
   };
 
   if (!isAdmin) return null;
@@ -188,11 +192,16 @@ export default function AdminExpressPage() {
               <h2 className="font-bold mb-3" style={{ color: 'var(--text-primary)' }}>Traders</h2>
               <form onSubmit={add} className="flex flex-wrap gap-2 mb-3">
                 <input className="input-dark flex-1 text-sm" aria-label="Pi username" placeholder="Pi username" required maxLength={60} value={username} onChange={(e) => setUsername(e.target.value)} />
-                <select className="input-dark text-sm" style={{ width: 'auto' }} aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value as CurrencyEnum)}>
-                  {data.markets.map((m) => <option key={m.currency} value={m.currency}>{m.currency}</option>)}
-                </select>
                 <button type="submit" className="btn-pi px-5 text-sm rounded-xl">Add trader</button>
               </form>
+              <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>
+                Traders use the currency set on their onSwap account. New accounts start on NGN, so ask them to set their own currency in their profile first.
+              </p>
+              {added && data.traders.some((t) => t.user?.username === added.username) && (
+                <p role="status" className="text-sm mb-3" style={{ color: '#4ade80' }}>
+                  @{added.username} was added for {added.currency} ({CURRENCIES.find((c) => c.code === added.currency)?.label}). If that is not their currency, remove them, ask them to change it, then add them again.
+                </p>
+              )}
               {addError && <p role="alert" className="text-sm mb-3" style={{ color: '#f87171' }}>{addError}</p>}
               <div className="space-y-3 mb-8">
                 {data.traders.length === 0 && <div className="card p-6 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>No Express traders yet.</div>}

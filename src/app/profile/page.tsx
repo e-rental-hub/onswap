@@ -197,7 +197,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (signedOut) return;
     expressApi.getDesk()
-      .then((r) => setIsExpressTrader(r.data.desks.length > 0 || r.data.orders.length > 0))
+      .then((r) => setIsExpressTrader(!!r.data.desk || r.data.orders.length > 0))
       .catch((e) => logger.error('Express desk check failed:', e));
   }, [signedOut]);
   useEffect(() => {

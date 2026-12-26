@@ -28,7 +28,7 @@ function DeskCard({ desk, onSaved }: { desk: ExpressDesk; onSaved: (data: Expres
     setSaving(true);
     setError('');
     try {
-      const { data } = await expressApi.updateDesk(desk.currency, {
+      const { data } = await expressApi.updateDesk({
         available, ...(account && { accountId: account._id }), ...(walletId && { walletId }),
       });
       onSaved(data);
@@ -50,6 +50,9 @@ function DeskCard({ desk, onSaved }: { desk: ExpressDesk; onSaved: (data: Expres
       </div>
       <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
         {desk.completed} completed · {getCurrencySymbol(desk.currency)}{desk.earned.toLocaleString()} margin earned · {desk.lateCount} late · {desk.cancelled} cancelled · {desk.lostDisputes} lost disputes
+      </p>
+      <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+        You trade only in {desk.currency}, your account currency. Use a bank account in {desk.currency}. To change currency, ask the onSwap team.
       </p>
       {desk.stoppedAt && (
         <p className="text-sm mb-4" style={{ color: '#f87171' }}>
@@ -150,8 +153,8 @@ export default function ExpressTraderPage() {
                 })}
               </div>
             </section>
-            {data.desks.length === 0 && <div className="card p-6 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>You are not an Express trader.</div>}
-            {data.desks.map((desk) => <DeskCard key={desk._id} desk={desk} onSaved={setData} />)}
+            {data.desk ? <DeskCard key={data.desk.currency} desk={data.desk} onSaved={setData} />
+              : <div className="card p-6 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>You are not an Express trader.</div>}
           </div>
         )}
       </div>
