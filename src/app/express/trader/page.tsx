@@ -45,12 +45,17 @@ function DeskCard({ desk, onSaved }: { desk: ExpressDesk; onSaved: (data: Expres
       <div className="flex items-center justify-between gap-3 mb-2">
         <h2 className="font-bold" style={{ color: 'var(--text-primary)' }}>{desk.currency}</h2>
         <span className="text-sm font-semibold" style={{ color: desk.available ? '#4ade80' : 'var(--text-secondary)' }}>
-          {desk.available ? '● Taking orders' : '○ Not taking orders'}
+          {desk.stoppedAt ? 'Switched off' : desk.available ? '● Taking orders' : '○ Not taking orders'}
         </span>
       </div>
       <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-        {desk.completed} completed · {getCurrencySymbol(desk.currency)}{desk.earned.toLocaleString()} margin earned · {desk.lateCount} late
+        {desk.completed} completed · {getCurrencySymbol(desk.currency)}{desk.earned.toLocaleString()} margin earned · {desk.lateCount} late · {desk.cancelled} cancelled · {desk.lostDisputes} lost disputes
       </p>
+      {desk.stoppedAt && (
+        <p className="text-sm mb-4" style={{ color: '#f87171' }}>
+          You were switched off for cancelling orders or losing disputes. Only the onSwap team can allow you again.
+        </p>
+      )}
       <PaymentAccountPicker selectedPaymentAccount={account} setSelectedPaymentAccount={setAccount} label="Your bank account" hint="Users who buy Pi pay you here" required />
       <PiWalletPicker selectedPiWalletId={walletId} setSelectedPiWalletId={setWalletId} />
       {error && <p role="alert" className="text-sm mb-3" style={{ color: '#f87171' }}>{error}</p>}
@@ -58,7 +63,7 @@ function DeskCard({ desk, onSaved }: { desk: ExpressDesk; onSaved: (data: Expres
         {desk.available && changed && (
           <button onClick={() => save(true)} disabled={saving} className="btn-pi flex-1 py-3 rounded-xl text-sm">Save changes</button>
         )}
-        <button onClick={() => save(!desk.available)} disabled={saving} className={`${desk.available ? 'btn-ghost' : 'btn-pi'} flex-1 py-3 rounded-xl text-sm`}>
+        <button onClick={() => save(!desk.available)} disabled={saving || !!desk.stoppedAt} className={`${desk.available ? 'btn-ghost' : 'btn-pi'} flex-1 py-3 rounded-xl text-sm`}>
           {saving ? 'Saving…' : desk.available ? 'Stop taking orders' : 'Start taking orders'}
         </button>
       </div>
@@ -68,9 +73,17 @@ function DeskCard({ desk, onSaved }: { desk: ExpressDesk; onSaved: (data: Expres
 
 /** What the trader has to do on this order, and by when */
 function nextStep(order: ExpressDeskOrder, userId?: string): { text: string; urgent: boolean } {
-  const mine = order.buyer === userId ? 'payment_pending' : 'payment_sent';
+  const buying = order.buyer === userId;
+  const passed = (date?: string) => !!date && new Date(date).getTime() < Date.now();
+  const mine   = buying ? 'payment_pending' : 'payment_sent';
   if (order.status === 'disputed') return { text: 'In dispute. An admin is reviewing it.', urgent: false };
-  if (order.status !== mine) return { text: order.buyer === userId ? 'Waiting for the user to release the Pi' : 'Waiting for the user to pay', urgent: false };
+  if (order.status === 'payment_pending' && !buying && passed(order.paymentDeadline)) {
+    return { text: 'Not paid in time. Check your account. If no money arrived, you can cancel.', urgent: true };
+  }
+  if (order.status === 'payment_pending' && buying && passed(order.express.payCutoff)) {
+    return { text: 'Too late to pay. Open the order to cancel it, or to raise a dispute if you already paid.', urgent: true };
+  }
+  if (order.status !== mine) return { text: buying ? 'Waiting for the user to release the Pi' : 'Waiting for the user to pay', urgent: false };
   const deadline = mine === 'payment_pending' ? order.paymentDeadline : order.express.releaseDeadline;
   const left = deadline ? Math.ceil((new Date(deadline).getTime() - Date.now()) / 60_000) : 0;
   const task = mine === 'payment_pending' ? 'Pay the user' : 'Check your account and release the Pi';
@@ -107,7 +120,7 @@ export default function ExpressTraderPage() {
       <Navbar />
       <div className="max-w-2xl mx-auto px-4 pt-8 pb-28">
         <h1 className="text-2xl font-bold mb-1" style={{ fontFamily: 'var(--font-display)' }}>Express <span className="pi-text">Desk</span></h1>
-        <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>Only take orders while you can pay and release within 15 minutes.</p>
+        <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>Only take orders while you can pay and release within 15 minutes. You are switched off after 3 cancelled orders in a week, or 2 lost disputes in a month.</p>
         {error && (
           <div role="alert" className="card p-4 mb-5 flex items-center justify-between gap-3 text-sm" style={{ color: '#f87171' }}>
             {error}<button onClick={load} className="btn-ghost px-4 py-2 rounded-lg">Try again</button>

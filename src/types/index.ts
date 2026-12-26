@@ -206,7 +206,8 @@ export interface Order {
   _id:            string;
   /** Express orders have no ad */
   ad?:            Ad;
-  express?:       { trader: string; releaseDeadline?: string };
+  /** payCutoff: after this the buyer can no longer mark the order as paid */
+  express?:       { trader: string; releaseDeadline?: string; payCutoff?: string };
   buyer:          User;
   seller:         User;
   piAmount:       number;
@@ -243,7 +244,9 @@ export type ExpressMarket =
 export interface ExpressDesk {
   _id: string; currency: CurrencyEnum; available: boolean;
   accountId?: string; walletId?: string;
-  completed: number; earned: number; lateCount: number;
+  completed: number; earned: number; lateCount: number; cancelled: number; lostDisputes: number;
+  /** Set while switched off for repeated faults */
+  stoppedAt?: string;
 }
 export type ExpressDeskOrder =
   Pick<Order, '_id' | 'piAmount' | 'nairaAmount' | 'currency' | 'status' | 'paymentDeadline' | 'createdAt'>
@@ -251,7 +254,11 @@ export type ExpressDeskOrder =
 export interface ExpressDeskResponse { desks: ExpressDesk[]; orders: ExpressDeskOrder[] }
 
 export interface ExpressMarketSettings { enabled: boolean; buyMargin: number; sellMargin: number; minPi: number; maxPi: number }
-export type ExpressAdminMarket = ExpressMarketSettings & { currency: CurrencyEnum; marketPrice: number | null };
+export type ExpressAdminMarket = ExpressMarketSettings & {
+  currency: CurrencyEnum; marketPrice: number | null;
+  /** pausedAt is set while a price jump away from basePrice keeps Express closed */
+  basePrice?: number; pausedAt?: string;
+};
 export type ExpressAdminTrader = Omit<ExpressDesk, 'accountId' | 'walletId'> & {
   user: { _id: string; username: string; piBalance: number; suspendedAt?: string } | null;
 };

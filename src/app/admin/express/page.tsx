@@ -20,6 +20,31 @@ const FIELDS = [
   { key: 'maxPi',      label: 'Biggest order (Pi)' },
 ] as const;
 
+/** Shown while a price jump keeps Express closed */
+function PriceJump({ market, save }: { market: ExpressAdminMarket; save: Save }) {
+  const [error, setError] = useState('');
+  const [busy, setBusy]   = useState(false);
+  const symbol = getCurrencySymbol(market.currency);
+  const price  = market.marketPrice;
+  const accept = async () => {
+    if (price === null) return;
+    setBusy(true);
+    setError(await save(expressApi.acceptPrice(market.currency, price)));
+    setBusy(false);
+  };
+  return (
+    <div className="rounded-xl p-4 mb-4 text-sm" style={{ background: 'rgba(234,179,8,0.08)', border: '1px solid rgba(234,179,8,0.25)', color: 'var(--text-primary)' }}>
+      <p className="font-semibold mb-1" style={{ color: '#facc15' }}>Paused by a price jump</p>
+      <p className="mb-3">
+        The last trusted price is {symbol}{market.basePrice?.toLocaleString()}. {price === null ? 'There is no current price.' : `The price is now ${symbol}${price.toLocaleString()}.`} Check it
+        on another site before you accept it. If it is wrong, do nothing: Express resumes about 10 minutes after the price is back to normal.
+      </p>
+      {price !== null && <button type="button" onClick={accept} disabled={busy} className="btn-ghost px-4 py-2 rounded-lg">{busy ? 'Saving…' : `Accept ${symbol}${price.toLocaleString()} and resume`}</button>}
+      {error && <p role="alert" className="mt-2" style={{ color: '#f87171' }}>{error}</p>}
+    </div>
+  );
+}
+
 function MarketForm({ market, save }: { market: ExpressAdminMarket; save: Save }) {
   const [draft, setDraft] = useState(() => Object.fromEntries(FIELDS.map((f) => [f.key, String(market[f.key])])) as Record<(typeof FIELDS)[number]['key'], string>);
   const [enabled, setEnabled] = useState(market.enabled);
@@ -51,6 +76,7 @@ function MarketForm({ market, save }: { market: ExpressAdminMarket; save: Save }
         {market.marketPrice === null ? 'No current market price, so Express is paused here.'
           : `Market ${show(0)} · users buy at ${show(Number(draft.buyMargin) || 0)} · users sell at ${show(-(Number(draft.sellMargin) || 0))}`}
       </p>
+      {market.pausedAt && <PriceJump market={market} save={save} />}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         {FIELDS.map((f) => (
           <label key={f.key} className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -71,14 +97,17 @@ function MarketForm({ market, save }: { market: ExpressAdminMarket; save: Save }
 function TraderRow({ trader, save }: { trader: ExpressAdminTrader; save: Save }) {
   const [asking, setAsking] = useState(false);
   const [error, setError]   = useState('');
-  const state = trader.user?.suspendedAt ? 'Suspended' : trader.available ? 'Taking orders' : 'Not taking orders';
+  const state = trader.user?.suspendedAt ? 'Suspended' : trader.stoppedAt ? 'Switched off for repeated faults' : trader.available ? 'Taking orders' : 'Not taking orders';
   return (
     <div className="card p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold truncate" style={{ color: 'var(--text-primary)' }}>@{trader.user?.username ?? 'deleted account'} · {trader.currency}</p>
           <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-            {state} · π{trader.user?.piBalance ?? 0} available · {trader.completed} completed · {getCurrencySymbol(trader.currency)}{trader.earned.toLocaleString()} margin · {trader.lateCount} late
+            {state} · π{trader.user?.piBalance ?? 0} available · {trader.completed} completed · {getCurrencySymbol(trader.currency)}{trader.earned.toLocaleString()} margin
+          </p>
+          <p className="text-xs mt-1" style={{ color: trader.stoppedAt ? '#f87171' : 'var(--text-secondary)' }}>
+            {trader.lateCount} late · {trader.cancelled} cancelled · {trader.lostDisputes} lost disputes
           </p>
         </div>
         {!asking && <button onClick={() => setAsking(true)} className="btn-ghost px-4 py-2 text-sm rounded-lg flex-shrink-0">Remove</button>}
@@ -91,6 +120,9 @@ function TraderRow({ trader, save }: { trader: ExpressAdminTrader; save: Save })
             <button onClick={() => setAsking(false)} className="btn-ghost px-4 py-2 text-sm rounded-lg">Keep</button>
           </div>
         </div>
+      )}
+      {trader.stoppedAt && !asking && (
+        <button onClick={async () => setError(await save(expressApi.allowTrader(trader._id)))} className="btn-ghost px-4 py-2 mt-3 text-sm rounded-lg">Allow again</button>
       )}
       {error && <p role="alert" className="text-sm mt-2" style={{ color: '#f87171' }}>{error}</p>}
     </div>

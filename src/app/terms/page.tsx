@@ -116,7 +116,8 @@ export default function TermsPage() {
           returned to the seller’s balance or ad.
         </p>
         <p>
-          On Express orders, the seller can cancel only after the buyer’s time to pay has run out, because the buyer’s payment may already be on its way.
+          On Express orders, the seller can cancel only after the buyer’s time to pay has run out, because the buyer’s payment may already be on its way. The buyer has 15 more minutes to mark the order as paid. After that, a buyer who did pay
+          must raise a dispute instead, unless the order was already cancelled. You can have one unfinished Express order at a time. We may pause Express when the market price moves sharply.
         </p>
         <p>
           If you are the buyer, never cancel after sending money. Mark the order as paid instead. You can then raise a dispute if

@@ -190,6 +190,8 @@ export const expressApi = {
     apiClient.patch<ExpressDeskResponse>(`/express/trader/${currency}`, data),
   getSettings: () => apiClient.get<ExpressAdminResponse>('/express/admin'),
   updateMarket:(currency: CurrencyEnum, data: ExpressMarketSettings) => apiClient.put<ExpressAdminResponse>(`/express/admin/markets/${currency}`, data),
+  acceptPrice: (currency: CurrencyEnum, price: number) => apiClient.post<ExpressAdminResponse>(`/express/admin/markets/${currency}/price`, { price }),
+  allowTrader: (id: string) => apiClient.post<ExpressAdminResponse>(`/express/admin/traders/${id}/allow`),
   addTrader:   (username: string, currency: CurrencyEnum) => apiClient.post<ExpressAdminResponse>('/express/admin/traders', { username, currency }),
   removeTrader:(id: string) => apiClient.delete<ExpressAdminResponse>(`/express/admin/traders/${id}`),
 };
