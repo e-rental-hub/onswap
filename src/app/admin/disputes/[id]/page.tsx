@@ -95,6 +95,7 @@ export default function AdminDisputePage() {
       setData((await adminApi.getDispute(id)).data);
     } catch (err) {
       logger.error('Failed to load dispute:', err);
+      setData(null); // never leave a decision open on details that may be out of date
       setLoadError(errorMessage(err, 'Could not load this dispute.'));
     }
   }, [id]);
@@ -137,6 +138,7 @@ export default function AdminDisputePage() {
           <div className="card p-10 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
             {loadError ? (
               <div role="alert">
+                {error && <p className="mb-2" style={{ color: '#f87171' }}>{error}</p>}
                 <p className="mb-4" style={{ color: '#f87171' }}>{loadError}</p>
                 <button onClick={load} className="btn-ghost px-5 py-2 text-sm rounded-lg">Try again</button>
               </div>
