@@ -111,7 +111,7 @@ export function PiAuthButton({
       }}
     >
       <Image
-        src="/pi_logo.png"
+        src="/Pi_logo.png"
         alt="Pi Network"
         width={20}
         height={20}
