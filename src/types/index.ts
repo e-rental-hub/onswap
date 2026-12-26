@@ -238,7 +238,7 @@ export type ExpressMarket =
       currency: CurrencyEnum; open: true;
       marketPrice: number; priceAt: string; buyPrice: number; sellPrice: number;
       canBuy: boolean; canSell: boolean; minPi: number; maxPi: number;
-      payMinutes: number; releaseMinutes: number;
+      payMinutes: number; cancelMinutes: number; releaseMinutes: number;
     };
 
 export interface ExpressDesk {

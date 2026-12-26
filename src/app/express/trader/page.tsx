@@ -78,7 +78,9 @@ function nextStep(order: ExpressDeskOrder, userId?: string): { text: string; urg
   const mine   = buying ? 'payment_pending' : 'payment_sent';
   if (order.status === 'disputed') return { text: 'In dispute. An admin is reviewing it.', urgent: false };
   if (order.status === 'payment_pending' && !buying && passed(order.paymentDeadline)) {
-    return { text: 'Not paid in time. Check your account. If no money arrived, you can cancel.', urgent: true };
+    return passed(order.express.payCutoff)
+      ? { text: 'Not paid in time. Check your account. If no money arrived, you can cancel.', urgent: true }
+      : { text: `Not paid in time. You can cancel after ${new Date(order.express.payCutoff ?? '').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`, urgent: false };
   }
   if (order.status === 'payment_pending' && buying && passed(order.express.payCutoff)) {
     return { text: 'Too late to pay. Open the order to cancel it, or to raise a dispute if you already paid.', urgent: true };

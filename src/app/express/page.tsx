@@ -186,7 +186,7 @@ export default function ExpressPage() {
             <p className="text-sm mt-3" style={{ color: 'var(--text-secondary)' }}>
               {side === 'buy'
                 ? 'The trader’s Pi is locked first. Then you pay their bank account and tap “I’ve Paid”.'
-                : `Your Pi is locked now. You can cancel only if the trader has not paid after ${open.payMinutes} minutes. Release the Pi only once the money is in your account.`}
+                : `Your Pi is locked now. You can cancel only if the trader has not paid after ${open.cancelMinutes} minutes. Release the Pi only once the money is in your account.`}
             </p>
             <div className="flex gap-3 mt-5">
               <button onClick={() => setQuoted(null)} disabled={sending} className="btn-ghost flex-1 py-3 rounded-xl text-sm">Back</button>

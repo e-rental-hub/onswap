@@ -165,10 +165,11 @@ export default function OrderDetailPage() {
   const dueAt     = releasing ? order.express?.releaseDeadline : order.paymentDeadline;
   const deadline  = dueAt ? new Date(dueAt) : null;
   const minsLeft  = deadline ? Math.max(0, Math.floor((deadline.getTime() - Date.now()) / 60000)) : null;
-  // The buyer's money may already be on its way, so the server refuses this too
-  const cancelLater = !!order.express && isSeller && !!deadline && deadline > new Date();
   const payLate   = !!order.express && order.status === 'payment_pending' && !!deadline && deadline <= new Date();
   const payClosed = payLate && !!order.express?.payCutoff && new Date(order.express.payCutoff) <= new Date();
+  const cutoffTime = order.express?.payCutoff ? new Date(order.express.payCutoff).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  // The buyer's money may already be on its way, so the server refuses this too
+  const cancelLater = !!order.express && isSeller && !payClosed;
   const isUrgent  = minsLeft !== null && minsLeft < 5;
 
   return (
@@ -500,7 +501,7 @@ export default function OrderDetailPage() {
                     style={{ background: 'rgba(239,68,68,0.07)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
                     {payClosed
                       ? 'It is too late to pay for this order, so do not send money now. Already sent it? Raise a dispute and an admin will check your receipt. Not paid? Cancel the order.'
-                      : `The time to pay is up and the seller can cancel. Already sent the money? Tap “I’ve Paid” now. You can do this until ${order.express?.payCutoff ? new Date(order.express.payCutoff).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'the order is cancelled'}. If you have not paid, cancel the order.`}
+                      : `The time to pay is up. Already sent the money? Tap “I’ve Paid” before ${cutoffTime}. After that the seller can cancel. If you have not paid, cancel the order.`}
                   </div>
                 )}
                 {isBuyer && order.status === 'payment_pending' && !payClosed && (
@@ -535,8 +536,10 @@ export default function OrderDetailPage() {
                 {isSeller && order.status === 'payment_pending' && (
                   <div className="text-sm p-3 rounded-lg text-center"
                     style={{ background: 'rgba(234,179,8,0.07)', color: '#facc15', border: '1px solid rgba(234,179,8,0.15)' }}>
-                    {payLate
-                      ? 'The buyer has not paid in time. Check your account first. If no money arrived, you can cancel. If it did, ask the buyer in the chat to mark the order as paid.'
+                    {payClosed
+                      ? 'The buyer has not paid in time. Check your account first. If no money arrived, you can cancel. If it did, raise a dispute so an admin can release the Pi.'
+                      : payLate
+                      ? `The buyer has not marked the order as paid in time, but can still do so until ${cutoffTime}.`
                       : '⏳ Waiting for buyer to send payment…'}
                   </div>
                 )}
@@ -583,7 +586,7 @@ export default function OrderDetailPage() {
                   {/* Cancel — only before payment sent */}
                   {order.status === 'payment_pending' && cancelLater && (
                     <p className="text-xs text-center" style={{ color: 'var(--text-secondary)' }}>
-                      You can cancel if the buyer has not paid when the time is up.
+                      You can cancel after {cutoffTime} if the buyer has not marked the order as paid.
                     </p>
                   )}
                   {order.status === 'payment_pending' && !cancelLater && (
