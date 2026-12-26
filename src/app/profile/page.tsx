@@ -398,7 +398,7 @@ export default function ProfilePage() {
 
         {/* version stamp */}
         <p style={{ textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px', paddingBottom: '8px' }}>
-          PiXchange v1.0.0 · Escrow-protected P2P
+          onSwap v1.0.0 · Escrow-protected P2P
         </p>
       </div>
 
