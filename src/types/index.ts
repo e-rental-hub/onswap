@@ -113,6 +113,8 @@ export interface User {
   piWalletAddresses:  PiWalletAddress[];
   createdAt:          string;
   preferredCurrency: CurrencyEnum;
+  /** Shows admin links only; the server checks every admin request itself */
+  isAdmin?:           boolean;
 }
 
 export interface INotificationSettings {
@@ -213,6 +215,43 @@ export interface Order {
   cancelReason?:  string;
   disputeReason?: string;
   createdAt:      string;
+}
+
+// ─── Admin disputes ───────────────────────────────────────────────────────────
+
+export type DisputeDecision = 'release_to_buyer' | 'refund_to_seller';
+
+/** Traders are null if their account no longer exists */
+type DisputeTrader = Pick<User, 'username' | 'displayName' | 'rating' | 'totalTrades' | 'completedTrades' | 'createdAt'> & { _id: string };
+
+export type DisputeSummary =
+  Pick<Order, '_id' | 'piAmount' | 'nairaAmount' | 'currency' | 'status' | 'disputeReason' | 'createdAt'> & {
+    buyer:       Pick<DisputeTrader, '_id' | 'username' | 'displayName'> | null;
+    seller:      Pick<DisputeTrader, '_id' | 'username' | 'displayName'> | null;
+    disputedAt?: string;
+  };
+
+export type Dispute = Omit<Order, 'ad' | 'buyer' | 'seller' | 'messages'> & {
+  buyer:       DisputeTrader | null;
+  seller:      DisputeTrader | null;
+  messages:    (Omit<Message, 'sender'> & { sender: string })[];
+  disputedAt?: string;
+  disputedBy?: string;
+  disputeDecisions?: { decision: DisputeDecision; reason: string; adminUsername: string; decidedAt: string }[];
+};
+
+export interface TradeHistory {
+  orders:         number;
+  completed:      number;
+  cancelled:      number;
+  refunded:       number;
+  openDisputes:   number;
+  disputesRaised: number;
+}
+
+export interface DisputeResponse {
+  order:   Dispute;
+  history: { buyer: TradeHistory | null; seller: TradeHistory | null };
 }
 
 // ─── Display helpers ──────────────────────────────────────────────────────────

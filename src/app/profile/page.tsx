@@ -389,6 +389,12 @@ export default function ProfilePage() {
           />
         </MenuSection>
 
+        {user?.isAdmin && (
+          <MenuSection title="Admin">
+            <MenuRow icon={Icon.shield} label="Disputes" sublabel="Review and resolve orders" href="/admin" chevron />
+          </MenuSection>
+        )}
+
         <MenuSection title="Support">
           <MenuRow icon={Icon.help} label="Help & FAQ" sublabel="How P2P trading works" href="#" chevron />
           <MenuRow icon={Icon.terms} label="Terms of Service" href="/terms" chevron />

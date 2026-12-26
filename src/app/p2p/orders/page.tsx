@@ -18,6 +18,7 @@ const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: 'completed', label: 'Completed' },
   { value: 'disputed', label: 'Disputed' },
   { value: 'cancelled', label: 'Cancelled' },
+  { value: 'refunded', label: 'Refunded' },
 ];
 
 export default function OrdersPage() {
