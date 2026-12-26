@@ -769,6 +769,17 @@ const PaymentAccountPicker: React.FC<Props> = ({
         </div>
       )}
 
+      {/* Saved accounts exist but none is chosen: never leave this section blank */}
+      {!loading && accounts.length > 0 && !selectedPaymentAccount && (
+        <button
+          type="button"
+          onClick={() => setShowAccountModal(true)}
+          className="btn-pi w-full text-sm px-4 py-3 rounded-xl mb-3"
+        >
+          Select Payment Account
+        </button>
+      )}
+
       {!loading && selectedPaymentAccount && (
         <div className="space-y-2 mb-3">
           <AccountRow
