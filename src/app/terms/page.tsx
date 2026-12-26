@@ -111,14 +111,15 @@ export default function TermsPage() {
           returned to the seller’s balance or ad.
         </p>
         <p>
-          If you are the buyer, never cancel after sending money. Raise a dispute instead.
+          If you are the buyer, never cancel after sending money. Mark the order as paid instead. You can then raise a dispute if
+          there is a problem.
         </p>
       </LegalSection>
 
       <LegalSection title="10. Disputes between users">
         <p>
-          Either party can raise a dispute on an order that is awaiting payment or marked as paid. The order’s Pi stays
-          locked during the review. We aim to start reviewing disputes within 24 hours, but resolving one can take longer.
+          Either party can raise a dispute once the order is marked as paid. While it is awaiting payment, only the seller
+          can. The order’s Pi stays locked during the review. We aim to start reviewing disputes within 24 hours, but resolving one can take longer.
         </p>
         <p>
           We may review the order details and chat and ask either party for evidence, such as a payment receipt or bank

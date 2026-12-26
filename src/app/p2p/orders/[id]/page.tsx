@@ -516,8 +516,12 @@ export default function OrderDetailPage() {
 
                 <div className="border-t pt-3 space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
 
-                  {/* Dispute */}
-                  {!showDispute ? (
+                  {/* Dispute — a buyer must mark the order as paid first */}
+                  {isBuyer && order.status === 'payment_pending' ? (
+                    <p className="text-xs text-center" style={{ color: 'var(--text-secondary)' }}>
+                      Already sent the money? Tap “I’ve Paid” first. You can then raise a dispute if there’s a problem.
+                    </p>
+                  ) : !showDispute ? (
                     <button onClick={() => setShowDispute(true)}
                       className="btn-ghost w-full py-2.5 text-sm"
                       style={{ color: '#f87171', borderColor: 'rgba(239,68,68,0.3)' }}>
