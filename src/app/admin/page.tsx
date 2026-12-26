@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import BottomNav from '@/components/layout/BottomNav';
 import OrderStatusBadge from '@/components/p2p/OrderStatusBadge';
+import AdminTabs from '@/components/admin/AdminTabs';
 import { useAdmin } from '@/hooks/useAdmin';
 import { adminApi } from '@/lib/api';
 import { getCurrencySymbol } from '@/lib/constants';
@@ -60,6 +61,7 @@ export default function AdminPage() {
           </h1>
           <span className="badge-admin">ADMIN</span>
         </div>
+        <AdminTabs current="disputes" />
 
         <div className="flex gap-2 mb-5">
           {(['open', 'resolved'] as const).map((f) => (

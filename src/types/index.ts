@@ -115,6 +115,9 @@ export interface User {
   preferredCurrency: CurrencyEnum;
   /** Shows admin links only; the server checks every admin request itself */
   isAdmin?:           boolean;
+  /** Set only while suspended */
+  suspendedAt?:       string;
+  suspendReason?:     string;
 }
 
 export interface INotificationSettings {
@@ -156,6 +159,9 @@ export interface Ad {
   reservedPi:      number;
   /** Buy ads: Pi wallet address the creator receives Pi on. Only sent to the owner */
   buyerWalletAddress?: string;
+  /** Set only while suspended by an admin */
+  suspendedAt?:    string;
+  suspendReason?:  string;
   createdAt:       string;
 }
 
@@ -248,6 +254,23 @@ export interface TradeHistory {
   refunded:       number;
   openDisputes:   number;
   disputesRaised: number;
+}
+
+// ─── Admin users ──────────────────────────────────────────────────────────────
+
+export type AdminUserSummary =
+  Pick<User, 'username' | 'displayName' | 'createdAt' | 'completedTrades' | 'suspendedAt' | 'suspendReason'> & { _id: string };
+
+export type AdminAd = Pick<Ad, '_id' | 'type' | 'piAmount' | 'availableAmount' | 'pricePerPi' | 'currency' | 'status'
+  | 'suspendedAt' | 'suspendReason' | 'createdAt'>;
+
+export interface AdminUserResponse {
+  user: AdminUserSummary & Pick<User, 'piUid' | 'piBalance' | 'lockedBalance'> & {
+    moderation?: { action: 'suspend' | 'restore'; reason?: string; adminUsername: string; at: string }[];
+  };
+  isAdmin: boolean;
+  history: TradeHistory;
+  ads:     AdminAd[];
 }
 
 export interface DisputeResponse {

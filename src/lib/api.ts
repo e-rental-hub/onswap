@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { NewPaymentMethodDetail, PaymentMethodDetail, PaymentInfo, PiWalletAddress, NewPiWalletAddress, PaymentMethodEnum, AdTypeEnum, AdType, PaymentMethodType, CurrencyEnum, INotificationSettings, DisputeDecision, DisputeResponse, DisputeSummary } from '@/types';
+import { NewPaymentMethodDetail, PaymentMethodDetail, PaymentInfo, PiWalletAddress, NewPiWalletAddress, PaymentMethodEnum, AdTypeEnum, AdType, PaymentMethodType, CurrencyEnum, INotificationSettings, DisputeDecision, DisputeResponse, DisputeSummary, AdminUserResponse, AdminUserSummary } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
@@ -164,6 +164,14 @@ export const adminApi = {
   getDisputes: (status: 'open' | 'resolved') =>
     apiClient.get<{ orders: DisputeSummary[]; total: number }>('/admin/disputes', { params: { status } }),
   getDispute: (id: string) => apiClient.get<DisputeResponse>(`/admin/disputes/${id}`),
+  getUsers: (params: { q?: string; status?: 'suspended' }) =>
+    apiClient.get<{ users: AdminUserSummary[]; total: number }>('/admin/users', { params }),
+  getUser:     (id: string) => apiClient.get<AdminUserResponse>(`/admin/users/${id}`),
+  // These answer with the refreshed account
+  suspendUser: (id: string, reason: string) => apiClient.post<AdminUserResponse>(`/admin/users/${id}/suspend`, { reason }),
+  restoreUser: (id: string) => apiClient.post<AdminUserResponse>(`/admin/users/${id}/restore`, {}),
+  suspendAd:   (id: string, reason: string) => apiClient.post<AdminUserResponse>(`/admin/ads/${id}/suspend`, { reason }),
+  restoreAd:   (id: string) => apiClient.post<AdminUserResponse>(`/admin/ads/${id}/restore`, {}),
   messageTraders: (id: string, content: string) =>
     apiClient.post<DisputeResponse>(`/admin/disputes/${id}/messages`, { content }),
   // Releasing Pi waits for the blockchain, like ordersApi.updateStatus
