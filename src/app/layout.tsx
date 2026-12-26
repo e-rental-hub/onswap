@@ -6,7 +6,7 @@ import PiInit from '@/lib/PiInit';
 import { ThemeProvider } from '@/hooks/useTheme';
 
 export const metadata: Metadata = {
-  title: 'Pi P2P — Trade Pi Securely',
+  title: 'onSwap — Trade Pi Securely',
   description: 'Peer-to-peer Pi Network trading with escrow protection. Buy and sell Pi using Naira bank transfer.',
 };
 
