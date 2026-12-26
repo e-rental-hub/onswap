@@ -74,6 +74,12 @@ export default function LoginPage() {
           <p className="text-sm text-center" style={{ color: 'var(--text-secondary)' }}>
             Authenticated securely via Pi Network SDK
           </p>
+          <p className="text-xs text-center my-3" style={{ color: 'var(--text-secondary)' }}>
+            By connecting, you agree to our{' '}
+            <Link href="/terms" className="underline" style={{ color: 'var(--text-primary)' }}>Terms of Service</Link>
+            {' '}and acknowledge our{' '}
+            <Link href="/privacy" className="underline" style={{ color: 'var(--text-primary)' }}>Privacy Policy</Link>.
+          </p>
           {/* Version */}
           <p className="splash-version text-xs text-center" style={{ color: 'var(--text-secondary)' }}>
             onSwap v1.0 · haycoder

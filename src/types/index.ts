@@ -118,8 +118,6 @@ export interface User {
 export interface INotificationSettings {
   emailEnabled:    boolean,
   email:           string | undefined,
-  whatsappEnabled: boolean,
-  whatsapp:        string | undefined,
   pushEnabled:     boolean,
 }
 
@@ -179,7 +177,7 @@ export type OrderStatus =
 
 export interface Escrow {
   piAmount:    number;
-  status:      'pending' | 'locked' | 'released' | 'refunded';
+  status:      'pending' | 'locked' | 'releasing' | 'released' | 'refunded';
   lockedAt?:   string;
   releasedAt?: string;
   txId?:       string;
@@ -285,6 +283,7 @@ export enum OrderStatusEnum {
 export enum EscrowStatusEnum {
   pending  = 'pending',
   locked   = 'locked',
+  releasing = 'releasing',
   released = 'released',
   refunded = 'refunded',
 }

@@ -116,8 +116,9 @@ export const ordersApi = {
     apiClient.post('/orders', data),
   getOrders:   (params?: Record<string, string>) => apiClient.get('/orders', { params }),
   getOrderById:(id: string) => apiClient.get(`/orders/${id}`),
+  // Releasing Pi waits for the blockchain, which can take longer than the default timeout
   updateStatus:(id: string, data: { action: string; reason?: string }) =>
-    apiClient.patch(`/orders/${id}/status`, data),
+    apiClient.patch(`/orders/${id}/status`, data, { timeout: 90_000 }),
   sendMessage: (id: string, data: { content: string; type?: string; imageUrl?: string }) =>
     apiClient.post(`/orders/${id}/messages`, data),
 };
@@ -151,8 +152,6 @@ export const notificationsApi = {
     apiClient.patch('/notifications/settings', {
       emailEnabled:    data.emailEnabled,
       email:           data.email,
-      whatsappEnabled: data.whatsappEnabled,
-      whatsappNumber:  data.whatsapp,
       pushEnabled:     data.pushEnabled,
     }),
   
