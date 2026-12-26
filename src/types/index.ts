@@ -152,8 +152,8 @@ export interface Ad {
   status:          AdStatus;
   completedOrders: number;
   reservedPi:      number;
-  /** Snapshot of the creator's selected Pi wallet for buy ads (address + tag) */
-  buyerWalletAddress?: { address: string; tag: string };
+  /** Buy ads: Pi wallet address the creator receives Pi on. Only sent to the owner */
+  buyerWalletAddress?: string;
   createdAt:       string;
 }
 
