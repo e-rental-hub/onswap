@@ -6,7 +6,7 @@ import { WalletCard }       from '@/components/p2p/WalletCard';
 import { DepositModal }     from '@/components/p2p/DepositModal';
 import PiWalletPicker       from '@/components/p2p/PiWalletAddressPicker';
 import PaymentAccountPicker from '@/components/p2p/paymentAccountPicker';
-import { adsApi, walletApi, paymentMethodsApi } from '@/lib/api';
+import { adsApi, walletApi, paymentMethodsApi, piWalletsApi } from '@/lib/api';
 import { useAuth }          from '@/hooks/useAuth';
 import {
   Ad, AdType, AdStatus, PaymentMethodType, PaymentMethodDetail,
@@ -327,8 +327,8 @@ export default function PostAdPage() {
   };
 
   // ── Open edit ──────────────────────────────────────────────────────────────
-  // For sell ads: fetch saved accounts and pre-select the one matching the ad's
-  // paymentDetail so PaymentAccountPicker reflects the current configuration.
+  // Pre-select the ad's own payment account (sell) or Pi wallet (buy), so saving
+  // an unrelated change never swaps it for the user's default.
   const openEdit = async (ad: Ad) => {
     setEditingAd(ad);
     setError('');
@@ -360,6 +360,17 @@ export default function PostAdPage() {
       }
     } else {
       setSelectedSellerAccount(null);
+    }
+
+    setSelectedPiWalletId(null);
+    if (ad.type === 'buy') {
+      try {
+        const r     = await piWalletsApi.getAll();
+        const match = r.data.piWalletAddresses.find((w) => w.address === ad.buyerWalletAddress);
+        setSelectedPiWalletId(match?._id ?? null);
+      } catch (e) {
+        logger.error('openEdit fetchWallets error:', e);
+      }
     }
 
     setView('edit');
@@ -464,7 +475,7 @@ export default function PostAdPage() {
         maxLimit:       payload.maxLimit,
         pricePerPi:     payload.pricePerPi,
         paymentMethods: payload.paymentMethods,
-        paymentDetails: payload.sellerAccountDetailId,
+        sellerAccountDetailId: payload.sellerAccountDetailId,
         buyerPiWalletId: payload.buyerPiWalletId,
         paymentWindow:  payload.paymentWindow,
         terms:          payload.terms,
