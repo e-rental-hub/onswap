@@ -36,11 +36,11 @@ export default function OrderChat({ orderId, messages, currentUser, onNewMessage
     }
   };
 
-  const getSenderId = (sender: string | User) =>
-    typeof sender === 'string' ? sender : sender.id || (sender as unknown as { _id: string })._id;
+  const getSenderId = (sender?: string | User) =>
+    !sender || typeof sender === 'string' ? sender : sender.id || (sender as unknown as { _id: string })._id;
 
-  const getSenderName = (sender: string | User) =>
-    typeof sender === 'object' ? sender.displayName : 'User';
+  const getSenderName = (sender?: string | User) =>
+    !sender ? 'onSwap Admin' : typeof sender === 'object' ? sender.displayName : 'User';
 
   return (
     <div className="card flex flex-col" style={{ height: '420px' }}>

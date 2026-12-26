@@ -88,6 +88,9 @@ export default function AdminDisputePage() {
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [chatError, setChatError] = useState('');
 
   const load = useCallback(async () => {
     setLoadError('');
@@ -118,14 +121,32 @@ export default function AdminDisputePage() {
     }
   };
 
+  const sendMessage = async () => {
+    const content = message.trim();
+    if (!content || sending) return;
+    setSending(true);
+    setChatError('');
+    try {
+      setData((await adminApi.messageTraders(id, content)).data);
+      setMessage('');
+    } catch (err) {
+      logger.error('Failed to message traders:', err);
+      setChatError(errorMessage(err, 'No answer from the server. Check the chat before sending again.'));
+      await load(); // the message may have been saved, or the dispute settled
+    } finally {
+      setSending(false);
+    }
+  };
+
   if (!isAdmin) return null;
 
   const order = data?.order;
   const symbol = order ? getCurrencySymbol(order.currency) : '';
   const releasing = order?.escrow.status === 'releasing';
   const canDecide = order?.status === 'disputed' && !releasing;
-  const senderName = (sender: string) =>
-    sender === order?.buyer?._id ? `Buyer · ${order.buyer.displayName}`
+  const senderName = (sender?: string) =>
+    !sender ? 'Unknown'
+      : sender === order?.buyer?._id ? `Buyer · ${order.buyer.displayName}`
       : sender === order?.seller?._id ? `Seller · ${order.seller.displayName}` : 'Unknown';
 
   return (
@@ -192,9 +213,9 @@ export default function AdminDisputePage() {
                   <div key={i} className="text-sm p-3 rounded-lg break-words"
                     style={{ background: msg.type === 'system' ? 'transparent' : 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
                     <p className="text-xs mb-1" style={{ color: 'var(--text-secondary)' }}>
-                      {msg.type === 'system' ? 'onSwap' : senderName(msg.sender)} · {new Date(msg.timestamp).toLocaleString()}
+                      {msg.type === 'system' ? 'onSwap' : msg.type === 'admin' ? 'onSwap Admin' : senderName(msg.sender)} · {new Date(msg.timestamp).toLocaleString()}
                     </p>
-                    {msg.content}
+                    <span className="whitespace-pre-wrap">{msg.content}</span>
                     {isWebLink(msg.imageUrl) && (
                       <a href={msg.imageUrl} target="_blank" rel="noopener noreferrer" className="block mt-1 underline" style={{ color: 'var(--pi-gold)' }}>
                         Open attached image
@@ -203,6 +224,26 @@ export default function AdminDisputePage() {
                   </div>
                 ))}
               </div>
+              {order.status === 'disputed' && (
+                <div className="mt-4">
+                  <label className="block text-sm" style={{ color: 'var(--text-primary)' }}>
+                    Message both traders
+                    <textarea className="input-dark text-sm w-full mt-2" rows={3} maxLength={1000} value={message} disabled={sending}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="For example: Buyer, please send the bank transfer reference and time." />
+                  </label>
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+                    Shown as “onSwap Admin” in the order chat and emailed to both.
+                  </p>
+                  {chatError && <p role="alert" className="text-sm mt-2" style={{ color: '#f87171' }}>{chatError}</p>}
+                  <div className="flex gap-3 mt-3">
+                    <button onClick={load} disabled={sending} className="btn-ghost flex-1 py-2.5 rounded-xl text-sm">Check for replies</button>
+                    <button onClick={sendMessage} disabled={sending || !message.trim()} className="btn-pi flex-1 py-2.5 rounded-xl text-sm">
+                      {sending ? 'Sending…' : 'Send message'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </Section>
 
             {!!order.disputeDecisions?.length && (

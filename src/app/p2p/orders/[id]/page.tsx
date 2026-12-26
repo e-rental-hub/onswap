@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Navbar          from '@/components/layout/Navbar';
 import { ordersApi }   from '@/lib/api';
@@ -55,6 +55,7 @@ export default function OrderDetailPage() {
   const [showDispute,   setShowDispute]   = useState(false);
   const [showCancel,    setShowCancel]    = useState(false);
   const [isChatCollapsed, setIsChatCollapsed] = useState(true);
+  const chatRef = useRef<HTMLDivElement>(null);
 
   // Resolved currency helpers — single source of truth throughout the page
   const orderCurrency = CURRENCIES.find((c) => c.code === order?.currency);
@@ -116,6 +117,11 @@ export default function OrderDetailPage() {
     } finally {
       setSendingMsg(false);
     }
+  };
+
+  const openChat = () => {
+    setIsChatCollapsed(false);
+    chatRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
 
   const onNewMessage = (msg: Message) =>
@@ -325,6 +331,7 @@ export default function OrderDetailPage() {
 
             {/* Chat */}
             <div
+              ref={chatRef}
               className="card flex flex-col overflow-hidden transition-all duration-300"
             >
               {/* Header */}
@@ -385,7 +392,7 @@ export default function OrderDetailPage() {
                     </p>
                   )}
                   {order.messages.map((msg, i) => {
-                    const senderId = typeof msg.sender === 'string' ? msg.sender : (msg.sender as unknown as { _id?: string; id?: string })._id ?? msg.sender.id;
+                    const senderId = !msg.sender || typeof msg.sender === 'string' ? msg.sender : (msg.sender as unknown as { _id?: string; id?: string })._id ?? msg.sender.id;
                     const isMe     = senderId === user.id;
                     const isSystem = msg.type === 'system';
 
@@ -393,6 +400,15 @@ export default function OrderDetailPage() {
                       <div key={i} className="text-center text-xs px-4 py-2 rounded-lg mx-4"
                         style={{ background: 'rgba(99,102,241,0.1)', color: '#a5b4fc', border: '1px solid rgba(99,102,241,0.2)' }}>
                         {msg.content}
+                      </div>
+                    );
+
+                    if (msg.type === 'admin') return (
+                      <div key={i} className="text-sm px-4 py-3 rounded-lg break-words"
+                        style={{ background: 'rgba(240,160,60,0.1)', color: 'var(--text-primary)', border: '1px solid rgba(240,160,60,0.4)' }}>
+                        <p className="text-xs font-semibold mb-1" style={{ color: 'var(--pi-gold)' }}>🛡️ onSwap Admin</p>
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                        <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>{new Date(msg.timestamp).toLocaleString()}</p>
                       </div>
                     );
 
@@ -613,6 +629,11 @@ export default function OrderDetailPage() {
                   <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>
                     Admin will review within 24 hours.
                   </p>
+                )}
+                {order.status === 'disputed' && order.messages.some((m) => m.type === 'admin') && (
+                  <button onClick={openChat} className="btn-pi w-full py-3 mt-4 rounded-xl text-sm font-semibold">
+                    💬 Read the admin’s message
+                  </button>
                 )}
               </div>
             )}
