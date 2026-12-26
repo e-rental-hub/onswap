@@ -187,10 +187,11 @@ export interface Escrow {
 
 export interface Message {
   _id:       string;
-  sender:    string | User;
+  /** Missing on admin messages */
+  sender?:   string | User;
   content:   string;
   timestamp: string;
-  type:      'text' | 'system' | 'payment_proof';
+  type:      'text' | 'system' | 'payment_proof' | 'admin';
   imageUrl?: string;
 }
 
@@ -234,7 +235,7 @@ export type DisputeSummary =
 export type Dispute = Omit<Order, 'ad' | 'buyer' | 'seller' | 'messages'> & {
   buyer:       DisputeTrader | null;
   seller:      DisputeTrader | null;
-  messages:    (Omit<Message, 'sender'> & { sender: string })[];
+  messages:    (Omit<Message, 'sender'> & { sender?: string })[];
   disputedAt?: string;
   disputedBy?: string;
   disputeDecisions?: { decision: DisputeDecision; reason: string; adminUsername: string; decidedAt: string }[];
@@ -308,6 +309,7 @@ export enum MessageTypeEnum {
   text         = 'text',
   system       = 'system',
   paymentProof = 'payment_proof',
+  admin        = 'admin',
 }
 
 export enum OrderStatusEnum {

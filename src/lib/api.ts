@@ -164,6 +164,8 @@ export const adminApi = {
   getDisputes: (status: 'open' | 'resolved') =>
     apiClient.get<{ orders: DisputeSummary[]; total: number }>('/admin/disputes', { params: { status } }),
   getDispute: (id: string) => apiClient.get<DisputeResponse>(`/admin/disputes/${id}`),
+  messageTraders: (id: string, content: string) =>
+    apiClient.post<DisputeResponse>(`/admin/disputes/${id}/messages`, { content }),
   // Releasing Pi waits for the blockchain, like ordersApi.updateStatus
   resolveDispute: (id: string, data: { decision: DisputeDecision; reason: string }) =>
     apiClient.post<DisputeResponse>(`/admin/disputes/${id}/resolve`, data, { timeout: 90_000 }),
