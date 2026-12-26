@@ -117,7 +117,6 @@ export default function OrdersPage() {
             {orders.map((order) => {
               const isBuyer = order.buyer.id === user?.id || (order.buyer as unknown as { _id: string })._id === user?.id;
               const counterparty = isBuyer ? order.seller : order.buyer;
-              const adType = (order.ad as unknown as { type?: string })?.type;
 
               return (
                 <Link key={order._id} href={`/p2p/orders/${order._id}`}>
@@ -138,6 +137,7 @@ export default function OrdersPage() {
                             {isBuyer ? 'Buying' : 'Selling'} π{order.piAmount.toLocaleString()}
                           </span>
                           <OrderStatusBadge status={order.status as OrderStatus} />
+                          {order.express && <span className="text-xs" style={{ color: 'var(--pi-gold)' }}>⚡ Express</span>}
                         </div>
                         <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--text-muted)' }}>
                           <span>

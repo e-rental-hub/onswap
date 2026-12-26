@@ -59,6 +59,7 @@ export default function PrivacyPage() {
       <LegalSection title="4. What other people can see">
         <LegalList items={[
           <><strong>Anyone viewing your ads</strong>, including people who are not signed in, may see your username, display name, rating, trade counts, verification status, and the price, limits and terms of the ad. Your payment account and wallet address are not shown.</>,
+          <><strong>If you are an Express trader</strong>, the people who run Express can see your available Pi, completed and late Express orders, and margin earned.</>,
           <><strong>The other person in an order</strong> can also see your Pi user ID, the order chat, and the payment account and wallet address used.</>,
           <><strong>Anyone on the internet</strong> can see Pi blockchain transfers. When Pi is released, the record includes the wallet addresses, the amount, the time and a reference to your order. It is permanent.</>,
         ]} />
