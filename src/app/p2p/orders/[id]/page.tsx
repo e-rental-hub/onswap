@@ -590,13 +590,15 @@ export default function OrderDetailPage() {
               </div>
             )}
 
-            {/* Cancelled / disputed */}
-            {(order.status === 'cancelled' || order.status === 'disputed') && (
+            {/* Cancelled / disputed / refunded */}
+            {(order.status === 'cancelled' || order.status === 'disputed' || order.status === 'refunded') && (
               <div className="card p-6"
                 style={{ borderColor: order.status === 'disputed' ? 'rgba(239,68,68,0.2)' : 'var(--border)' }}>
                 <h3 className="font-bold mb-2"
                   style={{ color: order.status === 'disputed' ? '#f87171' : 'var(--text-secondary)' }}>
-                  {order.status === 'disputed' ? '⚠️ Dispute Active' : '✕ Order Cancelled'}
+                  {order.status === 'disputed' ? '⚠️ Dispute Active'
+                    : order.status === 'refunded' ? '⚖️ Dispute Resolved: Pi Returned to Seller'
+                    : '✕ Order Cancelled'}
                 </h3>
                 {(order.cancelReason || order.disputeReason) && (
                   <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
