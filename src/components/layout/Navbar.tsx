@@ -4,12 +4,14 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { ThemeToggleIcon } from './Themetoggle';
 import Image from 'next/image';
+import SuspendedBanner from '@/components/SuspendedBanner';
 
 export default function Navbar() {
   const { user, logout, isAuthenticated } = useAuth();
   const pathname = usePathname();
 
   return (
+    <>
     <nav className="sticky top-0 z-50 border-b" style={{backdropFilter: 'blur(20px)', borderColor: 'var(--border-subtle)' }}>
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
@@ -54,5 +56,7 @@ export default function Navbar() {
         </div>
       </div>
     </nav>
+    <SuspendedBanner />
+    </>
   );
 }

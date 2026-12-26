@@ -74,6 +74,11 @@ function Trader({ role, person, history, raised }: {
           <Row label="Disputes raised" value={history.disputesRaised} />
         </>
       )}
+      {person && (
+        <Link href={`/admin/users/${person._id}`} className="text-sm underline inline-block mt-2" style={{ color: 'var(--pi-gold)' }}>
+          View account
+        </Link>
+      )}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import PiWalletPicker from '@/components/p2p/PiWalletAddressPicker';
 import { CurrencyModal } from '@/components/CurrencyModal';
 import { NotificationSettingsModal } from '@/components/NotificationSettingsModal';
 import { MenuRow, MenuSection } from '@/components/MenuRow';
+import SuspendedBanner from '@/components/SuspendedBanner';
 
 // ── types ────────────────────────────────────────────────────────────────────
 type MenuSection = {
@@ -226,6 +227,7 @@ export default function ProfilePage() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', paddingBottom: '88px' }}>
+      <SuspendedBanner />
 
       {/* ── hero header ───────────────────────────────────────────── */}
       <div style={{
@@ -391,7 +393,7 @@ export default function ProfilePage() {
 
         {user?.isAdmin && (
           <MenuSection title="Admin">
-            <MenuRow icon={Icon.shield} label="Disputes" sublabel="Review and resolve orders" href="/admin" chevron />
+            <MenuRow icon={Icon.shield} label="Admin" sublabel="Disputes and users" href="/admin" chevron />
           </MenuSection>
         )}
 

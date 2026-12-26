@@ -152,6 +152,11 @@ function AdCard({
             )}
             <span>{ad.completedOrders} completed</span>
           </div>
+          {ad.suspendedAt && (
+            <p className="text-xs mt-2 break-words" style={{ color: '#f87171' }}>
+              Hidden by onSwap: {ad.suspendReason}
+            </p>
+          )}
           <div className="flex flex-wrap gap-1.5 mt-2">
             {ad.paymentMethods.map((pm) => (
               <span
@@ -172,12 +177,13 @@ function AdCard({
         <div className="flex flex-col items-end gap-2 flex-shrink-0">
           <span
             className={`text-xs px-2 py-1 rounded-full font-medium ${
+              ad.suspendedAt ? 'text-red-400 bg-red-400/10' :
               ad.status === 'active'  ? 'text-green-400 bg-green-400/10'   :
               ad.status === 'paused' ? 'text-yellow-400 bg-yellow-400/10' :
                                         'text-gray-400 bg-gray-400/10'
             }`}
           >
-            {ad.status}
+            {ad.suspendedAt ? 'suspended' : ad.status}
           </span>
 
           <div className="relative" ref={isMenuOpen ? menuRef : null}>
@@ -212,13 +218,13 @@ function AdCard({
                   boxShadow:  '0 8px 32px rgba(0,0,0,0.4)',
                 }}
               >
-                {ad.status !== 'cancelled' && ad.status !== 'completed' && (
+                {!ad.suspendedAt && ad.status !== 'cancelled' && ad.status !== 'completed' && (
                   <MenuItem color="var(--pi-gold)" onClick={onEdit}>✏️ Edit Ad</MenuItem>
                 )}
-                {ad.status === 'paused' && (
+                {!ad.suspendedAt && ad.status === 'paused' && (
                   <MenuItem color="#4ade80" onClick={onActivate}>▶ Activate</MenuItem>
                 )}
-                {ad.status === 'active' && (
+                {!ad.suspendedAt && ad.status === 'active' && (
                   <MenuItem color="#facc15" onClick={onPause}>⏸ Pause</MenuItem>
                 )}
                 {(ad.status === 'active' || ad.status === 'paused') && (
@@ -503,7 +509,7 @@ export default function PostAdPage() {
       );
       showToast(`Ad ${newStatus === 'active' ? 'activated' : 'paused'}`);
     } catch (e) {
-      showToast('Failed to update ad status', true);
+      showToast((e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? 'Failed to update ad status', true);
       logger.error('setAdStatus error:', e);
     }
   };
@@ -580,7 +586,7 @@ export default function PostAdPage() {
               My <span className="pi-text">Ads</span>
             </h1>
             <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-              {myAds.filter((a) => a.status === 'active').length} active · {myAds.length} total
+              {myAds.filter((a) => a.status === 'active' && !a.suspendedAt).length} active · {myAds.length} total
             </p>
           </div>
           {view === 'list'
