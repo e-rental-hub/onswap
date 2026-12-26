@@ -95,7 +95,7 @@ export default function PiPriceTicker() {
         {/* Coin identity */}
         <div className="flex items-center gap-3">
           <Image
-            src="/pi_logo.png"
+            src="/Pi_logo.png"
             alt="Pi Network"
             width={24}
             height={24}

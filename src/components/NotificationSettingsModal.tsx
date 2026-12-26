@@ -13,7 +13,7 @@ interface NotificationSettingsModalProps {
   onClose: () => void;
 }
 
-type ChannelId = 'email' | 'push' | 'whatsapp';
+type ChannelId = 'email' | 'push';
 type PushPermState = 'granted' | 'denied' | 'default' | 'unsupported';
 
 interface ChannelMeta {
@@ -26,24 +26,15 @@ interface ChannelMeta {
 const CHANNELS: ChannelMeta[] = [
   { id: 'email',    label: 'Email',    description: 'Get alerts sent to your inbox',        icon: '✉️' },
   { id: 'push',     label: 'Push',     description: 'Instant alerts on this device',         icon: '🔔' },
-  { id: 'whatsapp', label: 'WhatsApp', description: 'Get alerts sent to your WhatsApp',      icon: '💬' },
 ];
 
 // ─── Validation helpers ────────────────────────────────────────────────────────
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Requires a leading + and country code, e.g. +2348012345678 (8-15 digits after +)
-const WHATSAPP_RE = /^\+[1-9]\d{7,14}$/;
 
 function validateEmail(value: string): string | null {
   if (!value.trim()) return 'Email address is required';
   if (!EMAIL_RE.test(value.trim())) return 'Enter a valid email address';
-  return null;
-}
-
-function validateWhatsapp(value: string): string | null {
-  if (!value.trim()) return 'WhatsApp number is required';
-  if (!WHATSAPP_RE.test(value.trim())) return 'Include country code, e.g. +234 801 234 5678';
   return null;
 }
 
@@ -199,7 +190,6 @@ export function NotificationSettingsModal({ onClose }: NotificationSettingsModal
   const [channels, setChannels] = useState<Record<ChannelId, boolean>>({
     email: false,
     push: false,
-    whatsapp: false,
   });
 
   const [pushSupport, setPushSupport]   = useState<PushSupport | null>(null);
@@ -209,9 +199,6 @@ export function NotificationSettingsModal({ onClose }: NotificationSettingsModal
 
   const [email, setEmail]               = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
-
-  const [whatsapp, setWhatsapp]               = useState('');
-  const [whatsappTouched, setWhatsappTouched] = useState(false);
 
   const [saving, setSaving] = useState(false);
 
@@ -230,23 +217,16 @@ export function NotificationSettingsModal({ onClose }: NotificationSettingsModal
   // Re-runs (idempotently) whenever `settings` is updated elsewhere, e.g. after save.
   useEffect(() => {
     if (!settings) return;
-    setChannels((c) => ({
-      ...c,
-      email:    !!settings.emailEnabled,
-      whatsapp: !!settings.whatsappEnabled,
-    }));
+    setChannels((c) => ({ ...c, email: !!settings.emailEnabled }));
     setEmail(settings.email || '');
-    setWhatsapp(settings.whatsapp || '');
   }, [settings]);
 
-  const emailError    = useMemo(() => (channels.email    ? validateEmail(email)       : null), [channels.email, email]);
-  const whatsappError = useMemo(() => (channels.whatsapp  ? validateWhatsapp(whatsapp) : null), [channels.whatsapp, whatsapp]);
+  const emailError = useMemo(() => (channels.email ? validateEmail(email) : null), [channels.email, email]);
 
   const pushBlocked     = pushPerm === 'denied';
   const pushUnsupported = pushPerm === 'unsupported';
 
   const toggleEmail = () => setChannels((c) => ({ ...c, email: !c.email }));
-  const toggleWhatsapp = () => setChannels((c) => ({ ...c, whatsapp: !c.whatsapp }));
 
   const togglePush = useCallback(async () => {
     if (pushUnsupported) return;
@@ -286,14 +266,11 @@ export function NotificationSettingsModal({ onClose }: NotificationSettingsModal
     }
   }, [channels.push, pushBlocked, pushUnsupported, fcmToken, user]);
 
-  const canSave =
-    (!channels.email    || !emailError) &&
-    (!channels.whatsapp || !whatsappError);
+  const canSave = !channels.email || !emailError;
 
   const handleSave = async () => {
     if (!canSave) {
       setEmailTouched(true);
-      setWhatsappTouched(true);
       return;
     }
 
@@ -305,12 +282,11 @@ export function NotificationSettingsModal({ onClose }: NotificationSettingsModal
       const res = await notificationsApi.savePreferences({
         emailEnabled:    channels.email,
         email:           channels.email ? email.trim() : undefined,
-        whatsappEnabled: channels.whatsapp,
-        whatsapp:        channels.whatsapp ? whatsapp.trim() : undefined,
         pushEnabled:     channels.push,
       });
       const saved = (res.data?.settings ?? res.data) as INotificationSettings;
       setSettings(saved); // propagates the new configured-state to every consumer of the hook
+      logger.info('[NotificationModal] Save successful:', saved);
       onClose();
     } catch (err) {
       logger.error('[NotificationModal] Save failed:', err);
@@ -373,33 +349,6 @@ export function NotificationSettingsModal({ onClose }: NotificationSettingsModal
             )}
           </ChannelCard>
 
-          {/* ── WhatsApp channel ───────────────────────────────────────── */}
-          {/* <ChannelCard
-            meta={CHANNELS[2]}
-            enabled={false} // channels.whatsapp
-            onToggle={toggleWhatsapp}
-          >
-            <label className="block text-xs mb-1.5" style={{ color: 'var(--text-muted)' }}>
-              WhatsApp number (with country code)
-            </label>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-              onBlur={() => setWhatsappTouched(true)}
-              placeholder="+234 801 234 5678"
-              className="w-full rounded-lg px-3 py-2 text-sm focus:outline-none"
-              style={{
-                background: 'var(--bg-card)',
-                border: `1px solid ${whatsappTouched && whatsappError ? '#f87171' : 'var(--border)'}`,
-                color: 'var(--text-primary)',
-              }}
-            />
-            {whatsappTouched && whatsappError && (
-              <p className="text-xs mt-1" style={{ color: '#f87171' }}>{whatsappError}</p>
-            )}
-          </ChannelCard> */}
           
           {/* ── Push channel ───────────────────────────────────────────── */}
           {/* <ChannelCard

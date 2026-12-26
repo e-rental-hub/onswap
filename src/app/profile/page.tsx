@@ -157,7 +157,7 @@ function LogoutModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel:
 export default function ProfilePage() {
   const router = useRouter();
   const [showLogout, setShowLogout] = useState(false);
-  const { user, preferredCurrency, logout, isAuthenticated } = useAuth();
+  const { user, preferredCurrency, logout, isAuthenticated, loading } = useAuth();
   const { showToast } = useToast();
 
   const [wallet,      setWallet]      = useState<WalletSummary | null>(null);
@@ -191,6 +191,11 @@ export default function ProfilePage() {
     loadWallet();
   }, [loadWallet]);
 
+  const signedOut = !isAuthenticated || !user;
+  useEffect(() => {
+    if (!loading && signedOut) router.push('/auth/login');
+  }, [loading, signedOut, router]);
+
   const sections: MenuSection[] = [
     {
       title: 'Support',
@@ -213,9 +218,11 @@ export default function ProfilePage() {
     },
   ];
 
-  if (!isAuthenticated || !user) {
-    return router.push('/auth/login');
-  }
+  if (signedOut) return (
+    <div className="flex items-center justify-center" style={{ minHeight: "100vh", background: "var(--bg-primary)" }}>
+      <p className="text-sm" style={{ color: "var(--text-muted)" }}>Loading…</p>
+    </div>
+  );
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', paddingBottom: '88px' }}>
@@ -362,7 +369,7 @@ export default function ProfilePage() {
           <MenuRow
             icon={Icon.bell}
             label="Notification settings"
-            sublabel="WhatsApp, email, trade alerts"
+            sublabel="Email trade alerts"
             onClick={() => setShowNotification(true)}
             chevron
           />
@@ -384,7 +391,8 @@ export default function ProfilePage() {
 
         <MenuSection title="Support">
           <MenuRow icon={Icon.help} label="Help & FAQ" sublabel="How P2P trading works" href="#" chevron />
-          <MenuRow icon={Icon.terms} label="Terms & Privacy" href="#" chevron />
+          <MenuRow icon={Icon.terms} label="Terms of Service" href="/terms" chevron />
+          <MenuRow icon={Icon.shield} label="Privacy Policy" href="/privacy" chevron />
           <MenuRow icon={Icon.logout} label="Log Out" onClick={() => setShowLogout(true)} danger />
         </MenuSection>
 

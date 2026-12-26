@@ -8,7 +8,7 @@ import PaymentAccountPicker from '@/components/p2p/paymentAccountPicker';
 import { adsApi, ordersApi, walletApi } from '@/lib/api';
 import { useAuth }          from '@/hooks/useAuth';
 import {
-  Ad, AdPaymentDetail, PaymentMethodDetail, PaymentMethodType,
+  Ad, PaymentMethodDetail, PaymentMethodType,
   PAYMENT_METHOD_LABELS, WalletSummary, PiWalletAddress,
   PaymentMethodEnum,
   CurrencyEnum,
@@ -104,15 +104,13 @@ function WalletBalanceBadge({
 }
 
 /**
- * Shown in sell-ad summary: tells the Pi buyer exactly where to send fiat.
+ * Shown in sell-ad summary: tells the Pi buyer how and when to send fiat.
  */
 function SellerPaymentCard({
-  detail,
   fiatAmount,
   currencySymbol,
   currencyLabel,
 }: {
-  detail:         AdPaymentDetail;
   fiatAmount:     number;
   currencySymbol: string;
   currencyLabel:  string;
@@ -123,39 +121,11 @@ function SellerPaymentCard({
       style={{ background: 'rgba(240,160,60,0.07)', border: '1px solid rgba(240,160,60,0.2)' }}
     >
       <p className="text-xs font-bold mb-3" style={{ color: 'var(--pi-gold)' }}>
-        💳 YOU WILL PAY TO
+        💳 PAYMENT DETAILS
       </p>
-      <div className="space-y-1.5 text-sm">
-        {detail.accountName && (
-          <p>
-            <span style={{ color: 'var(--text-muted)' }}>Name: </span>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-              {detail.accountName}
-            </span>
-          </p>
-        )}
-        {detail.accountNumber && (
-          <p>
-            <span style={{ color: 'var(--text-muted)' }}>Account: </span>
-            <span
-              style={{
-                color:      'var(--pi-gold)',
-                fontFamily: 'var(--font-mono)',
-                fontSize:   '1rem',
-                fontWeight: 700,
-              }}
-            >
-              {detail.accountNumber}
-            </span>
-          </p>
-        )}
-        {detail.bankName && (
-          <p>
-            <span style={{ color: 'var(--text-muted)' }}>Bank: </span>
-            <span style={{ color: 'var(--text-primary)' }}>{detail.bankName}</span>
-          </p>
-        )}
-      </div>
+      <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+        The seller&apos;s account name, number and bank will appear on your order once you place it.
+      </p>
       <p
         className="text-xs mt-3 p-2 rounded-lg"
         style={{ background: 'rgba(0,0,0,0.2)', color: 'var(--text-secondary)' }}
@@ -459,10 +429,6 @@ export default function AdDetailPage() {
   const accentColor = isBuyAd ? '#f87171'  : '#4ade80';
   const badgeClass  = isBuyAd ? 'badge-buy' : 'badge-sell';
 
-  const matchedDetail: AdPaymentDetail | undefined = isSellAd
-    ? ad.sellerAccountDetail
-    : selectedSellerAccountDetail as PaymentMethodDetail;
-
   // Deposit suggestion: shortfall grossed up for the 1 % fee
   const piShortfall      = Math.max(0, piRounded - (wallet?.piBalance ?? 0));
   const suggestedDeposit = Math.ceil((piShortfall / (1 - 0.01)) * 10000) / 10000;
@@ -634,34 +600,6 @@ export default function AdDetailPage() {
               )}
             </div>
 
-            {/* sell-ad: show seller's accounts upfront so buyer can verify */}
-            {isSellAd && ad.sellerAccountDetail && (
-              <div className="card p-6">
-                <p className="text-xs font-medium mb-4" style={{ color: 'var(--text-muted)' }}>
-                  SELLER PAYMENT ACCOUNTS
-                </p>
-                <div className="space-y-3">
-                  <div
-                    className="rounded-xl p-4"
-                    style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span
-                        className="text-xs px-2 py-0.5 rounded font-medium"
-                        style={{ background: 'rgba(240,160,60,0.12)', color: 'var(--pi-gold)' }}
-                      >
-                        {PAYMENT_METHOD_LABELS[ad.sellerAccountDetail.type]}
-                      </span>
-                    </div>
-                    <div className="space-y-1 text-sm">
-                      {ad.sellerAccountDetail.accountName   && <p><span style={{ color: 'var(--text-muted)' }}>Name: </span><span style={{ color: 'var(--text-primary)' }}>{ad.sellerAccountDetail.accountName}</span></p>}
-                      {ad.sellerAccountDetail.accountNumber && <p><span style={{ color: 'var(--text-muted)' }}>Account: </span><span style={{ fontFamily: 'var(--font-mono)', color: 'var(--pi-gold)' }}>{ad.sellerAccountDetail.accountNumber}</span></p>}
-                      {ad.sellerAccountDetail.bankName      && <p><span style={{ color: 'var(--text-muted)' }}>Bank: </span><span style={{ color: 'var(--text-primary)' }}>{ad.sellerAccountDetail.bankName}</span></p>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* ════════════════════════════════════════════════════════════════
@@ -913,9 +851,8 @@ export default function AdDetailPage() {
                   </div>
 
                   {/* sell-ad: where the Pi buyer sends fiat */}
-                  {isSellAd && matchedDetail && (
+                  {isSellAd && (
                     <SellerPaymentCard
-                      detail={matchedDetail}
                       fiatAmount={fiatRounded}
                       currencySymbol={currencySymbol}
                       currencyLabel={currencyLabel}

@@ -45,6 +45,7 @@ export function useNotificationSettings(): UseNotificationSettingsResult {
       if (requestId !== requestIdRef.current) return null; // superseded by a newer call
       setSettingsState(fetched);
       setIsNotificationConfigured(deriveConfigured(fetched));
+      logger.info('notification settings fetched:', fetched);
       return fetched;
     } catch (err) {
       if (requestId !== requestIdRef.current) return null;

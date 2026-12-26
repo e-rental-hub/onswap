@@ -383,7 +383,7 @@ export default function PostAdPage() {
   // Sell ads: derive paymentDetails and paymentMethods directly from the
   // selected account object — no intermediate id/cache lookup needed.
   function buildPayload() {
-    const isSell = form.type === 'sell';
+    const sellerAccount = form.type === 'sell' ? selectedSellerAccount : null;
 
     return {
       type:          form.type,
@@ -391,13 +391,13 @@ export default function PostAdPage() {
       minLimit:      Number(form.minLimit),
       maxLimit:      Number(form.maxLimit),
       pricePerPi:    Number(form.pricePerPi),
-      paymentMethods: form.acceptedTypes,
+      paymentMethods: sellerAccount ? [sellerAccount.type] : form.acceptedTypes,
       paymentWindow: Number(form.paymentWindow),
       currency:      preferredCurrency.code,
       terms:         form.terms,
       autoReply:     form.autoReply,
       buyerPiWalletId: form.type==='buy'? selectedPiWalletId as string : undefined,
-      sellerAccountDetailId: form.type==='sell'? selectedSellerAccount?._id as string : undefined,
+      sellerAccountDetailId: sellerAccount?._id,
     };
   }
 
@@ -665,11 +665,7 @@ export default function PostAdPage() {
                         <button
                           key={t}
                           type="button"
-                          onClick={() => {
-                            setForm((f) => ({ ...f, type: t }));
-                            // Reset account selection when switching types
-                            setSelectedSellerAccount(null);
-                          }}
+                          onClick={() => setForm((f) => ({ ...f, type: t }))}
                           className={`flex-1 py-3 rounded-xl font-semibold text-sm transition-all ${
                             form.type === t
                               ? t === 'buy' ? 'btn-buy' : 'btn-sell'
@@ -826,7 +822,7 @@ export default function PostAdPage() {
                 {/* ════════════════════════════════════════════════════════
                     BUY AD — accepted payment types + Pi wallet
                 ════════════════════════════════════════════════════════ */}
-                <div className="space-y-5">
+                {form.type === 'buy' && <div className="space-y-5">
                   {/* Accepted payment method types */}
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -870,11 +866,11 @@ export default function PostAdPage() {
                   </div>
 
                   {/* Pi wallet where Pi is released on trade completion */}
-                  {form.type === "buy" && <PiWalletPicker
+                  <PiWalletPicker
                     selectedPiWalletId={selectedPiWalletId}
                     setSelectedPiWalletId={setSelectedPiWalletId}
-                  />}
-                </div>
+                  />
+                </div>}
 
                 {/* ── Payment Window ─────────────────────────────────────── */}
                 <div className="grid grid-cols-2 gap-4">

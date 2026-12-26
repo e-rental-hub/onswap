@@ -15,6 +15,9 @@ import React, { useState, useEffect } from "react";
 import { PiAuthResult, PaymentInfo } from "@/types";
 import { payment } from "@/lib/api";
 import Image from "next/image";
+import { logger } from "@/lib/logger";
+
+type NativeFeature = "inline_media" | "request_permission" | "ad_network";
 
 declare global {
   interface Window {
@@ -25,6 +28,9 @@ declare global {
         onIncompletePaymentFound: (p: PaymentInfo) => void
       ): Promise<PiAuthResult>;
       createPayment(data: unknown, callbacks: unknown): void;
+      openShareDialog(title: string, message: string): void;
+      openUrlInSystemBrowser(url: string): Promise<void>;
+      nativeFeaturesList(): Promise<Array<NativeFeature>>;
     };
   }
 }
@@ -72,7 +78,7 @@ export function PiAuthButton({
             await payment.incomplete({paymentInfo: incompletePmt});
           } catch {
             // Non-fatal — log and continue
-            console.warn("[Pi] Failed to resolve incomplete payment:", incompletePmt.identifier);
+            logger.warn("[Pi] Failed to resolve incomplete payment:", incompletePmt.identifier);
           }
         }
       );
@@ -105,7 +111,7 @@ export function PiAuthButton({
       }}
     >
       <Image
-        src="/pi_logo.png"
+        src="/Pi_logo.png"
         alt="Pi Network"
         width={20}
         height={20}
