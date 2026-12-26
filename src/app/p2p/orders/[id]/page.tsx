@@ -159,9 +159,13 @@ export default function OrderDetailPage() {
   // Payment details from the ad (seller's account)
   const sellerPaymentDetail = order.sellerAccountDetail;
 
-  // Countdown
-  const deadline  = order.paymentDeadline ? new Date(order.paymentDeadline) : null;
+  // Countdown. Express orders also have a time limit for the trader's release.
+  const releasing = order.status === 'payment_sent' && order.express?.trader === sellerId;
+  const dueAt     = releasing ? order.express?.releaseDeadline : order.paymentDeadline;
+  const deadline  = dueAt ? new Date(dueAt) : null;
   const minsLeft  = deadline ? Math.max(0, Math.floor((deadline.getTime() - Date.now()) / 60000)) : null;
+  // The buyer's money may already be on its way, so the server refuses this too
+  const cancelLater = !!order.express && isSeller && !!deadline && deadline > new Date();
   const isUrgent  = minsLeft !== null && minsLeft < 5;
 
   return (
@@ -184,19 +188,19 @@ export default function OrderDetailPage() {
               <StatusBadge status={order.status as OrderStatus} />
             </div>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              {new Date(order.createdAt).toLocaleString()} · {isBuyer ? 'You are buying' : 'You are selling'}
+              {new Date(order.createdAt).toLocaleString()} · {isBuyer ? 'You are buying' : 'You are selling'}{order.express && ' · ⚡ Express'}
             </p>
           </div>
 
           {/* Countdown */}
-          {minsLeft !== null && isActive && order.status === 'payment_pending' && (
+          {minsLeft !== null && isActive && (order.status === 'payment_pending' || releasing) && (
             <div className="px-4 py-2 rounded-xl text-sm font-mono"
               style={{
                 background: isUrgent ? 'rgba(239,68,68,0.1)' : 'rgba(234,179,8,0.1)',
                 border:     `1px solid ${isUrgent ? 'rgba(239,68,68,0.3)' : 'rgba(234,179,8,0.3)'}`,
                 color:      isUrgent ? '#f87171' : '#facc15',
               }}>
-              ⏱ {minsLeft} min remaining
+              ⏱ {minsLeft} min {releasing ? 'to release' : 'remaining'}
             </div>
           )}
         </div>
@@ -564,7 +568,12 @@ export default function OrderDetailPage() {
                   )}
 
                   {/* Cancel — only before payment sent */}
-                  {order.status === 'payment_pending' && (
+                  {order.status === 'payment_pending' && cancelLater && (
+                    <p className="text-xs text-center" style={{ color: 'var(--text-secondary)' }}>
+                      You can cancel if the buyer has not paid when the time is up.
+                    </p>
+                  )}
+                  {order.status === 'payment_pending' && !cancelLater && (
                     !showCancel ? (
                       <button onClick={() => setShowCancel(true)} className="btn-ghost w-full py-2.5 text-sm">
                         Cancel Order

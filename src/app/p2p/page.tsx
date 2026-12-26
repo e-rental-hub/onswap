@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Navbar from '@/components/layout/Navbar';
 import AdCard from '@/components/p2p/AdCard';
+import MarketTabs from '@/components/p2p/MarketTabs';
 import { adsApi } from '@/lib/api';
 import { Ad, AdType, PaymentMethodType } from '@/types';
 import { logger } from '@/lib/logger';
@@ -75,6 +76,8 @@ export default function P2PMarketPage() {
             <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>▾</span>
           </button>
         </div>
+
+        <MarketTabs current="p2p" />
 
         {/* Tab + Filters row */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>

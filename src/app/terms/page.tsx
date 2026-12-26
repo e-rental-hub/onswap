@@ -55,6 +55,11 @@ export default function TermsPage() {
           financial, investment, legal or tax advice. Market prices come from a third party, may be delayed or
           unavailable, and are for information only. Users set the prices in their own ads.
         </p>
+        <p>
+          With Express, we choose another user, an “Express trader”, for you and set the price from a third-party market price plus or
+          minus a margin. Express traders trade with their own Pi and their own money, and keep the margin. You see the price and total before you confirm.
+          We do not promise that a trader will be available or how quickly an order will finish.
+        </p>
       </LegalSection>
 
       <LegalSection title="4. Deposits and your in-app balance">
@@ -109,6 +114,9 @@ export default function TermsPage() {
           Either party can cancel while the order is awaiting payment. Once the buyer has marked it as paid, neither party can
           cancel, and any problem must be raised as a dispute. When an order is cancelled, the Pi held for it is
           returned to the seller’s balance or ad.
+        </p>
+        <p>
+          On Express orders, the seller can cancel only after the buyer’s time to pay has run out, because the buyer’s payment may already be on its way.
         </p>
         <p>
           If you are the buyer, never cancel after sending money. Mark the order as paid instead. You can then raise a dispute if

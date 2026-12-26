@@ -7,7 +7,7 @@ import { WalletCard } from '@/components/p2p/WalletCard';
 import { CurrencyEnum, PAYMENT_METHOD_LABELS, PaymentMethodDetail, WalletSummary } from '@/types';
 import { useToast } from '@/hooks/useToast';
 import { logger } from '@/lib/logger';
-import { authApi, notificationsApi, walletApi } from '@/lib/api';
+import { authApi, notificationsApi, expressApi, walletApi } from '@/lib/api';
 import { ALL_PAYMENT_TYPES, CURRENCIES } from '@/lib/constants';
 import PaymentAccountPicker from '@/components/p2p/paymentAccountPicker';
 import BottomNav from '@/components/layout/BottomNav';
@@ -165,6 +165,7 @@ export default function ProfilePage() {
   const [selectedSellerAccount, setSelectedSellerAccount] = useState<PaymentMethodDetail | null>(null);
   const [selectedPiWalletId, setSelectedPiWalletId] = useState<string | null>(null);
   const [showCurrencyModal, setShowCurrencyModal] = useState(false);
+  const [isExpressTrader, setIsExpressTrader] = useState(false);
   const [showNotification, setShowNotification] = useState<boolean>(false)
 
   const u = {
@@ -193,6 +194,12 @@ export default function ProfilePage() {
   }, [loadWallet]);
 
   const signedOut = !isAuthenticated || !user;
+  useEffect(() => {
+    if (signedOut) return;
+    expressApi.getDesk()
+      .then((r) => setIsExpressTrader(r.data.desks.length > 0 || r.data.orders.length > 0))
+      .catch((e) => logger.error('Express desk check failed:', e));
+  }, [signedOut]);
   useEffect(() => {
     if (!loading && signedOut) router.push('/auth/login');
   }, [loading, signedOut, router]);
@@ -391,9 +398,15 @@ export default function ProfilePage() {
           />
         </MenuSection>
 
+        {isExpressTrader && (
+          <MenuSection title="Express">
+            <MenuRow icon={<span style={{ fontSize: '18px' }}>⚡</span>} label="Express desk" sublabel="Your orders and availability" href="/express/trader" chevron />
+          </MenuSection>
+        )}
+
         {user?.isAdmin && (
           <MenuSection title="Admin">
-            <MenuRow icon={Icon.shield} label="Admin" sublabel="Disputes and users" href="/admin" chevron />
+            <MenuRow icon={Icon.shield} label="Admin" sublabel={user.isSuperAdmin ? 'Disputes, users and Express' : 'Disputes and users'} href="/admin" chevron />
           </MenuSection>
         )}
 
