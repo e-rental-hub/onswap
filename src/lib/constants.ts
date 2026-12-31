@@ -16,14 +16,10 @@ export const CURRENCIES = [
   { code: CurrencyEnum.ZMW, symbol: 'ZK',  flag: '🇿🇲', label: 'Zambian Kwacha' },
 ];
 
-export type MarketMode = 'express' | 'p2p';
-
 export const PAYMENT_OPTIONS: { value: PaymentMethodType | ''; label: string }[] = [
   { value: '', label: 'All Methods' },
   { value: 'bank_transfer', label: 'Bank Transfer' },
 ];
-
-export const PLATFORM_FEE = 0.01; // 1%
 
 export const getCurrencySymbol = (code: string): string =>
   CURRENCIES.find((c) => c.code === code)?.symbol ?? '';

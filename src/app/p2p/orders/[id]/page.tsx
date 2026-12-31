@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { SupportContact } from '@/components/legal/LegalPage';
 import Navbar          from '@/components/layout/Navbar';
 import { ordersApi }   from '@/lib/api';
 import { useAuth }     from '@/hooks/useAuth';
@@ -159,9 +160,16 @@ export default function OrderDetailPage() {
   // Payment details from the ad (seller's account)
   const sellerPaymentDetail = order.sellerAccountDetail;
 
-  // Countdown
-  const deadline  = order.paymentDeadline ? new Date(order.paymentDeadline) : null;
+  // Countdown. Express orders also have a time limit for the trader's release.
+  const releasing = order.status === 'payment_sent' && order.express?.trader === sellerId;
+  const dueAt     = releasing ? order.express?.releaseDeadline : order.paymentDeadline;
+  const deadline  = dueAt ? new Date(dueAt) : null;
   const minsLeft  = deadline ? Math.max(0, Math.floor((deadline.getTime() - Date.now()) / 60000)) : null;
+  const payLate   = !!order.express && order.status === 'payment_pending' && !!deadline && deadline <= new Date();
+  const payClosed = payLate && !!order.express?.payCutoff && new Date(order.express.payCutoff) <= new Date();
+  const cutoffTime = order.express?.payCutoff ? new Date(order.express.payCutoff).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  // The buyer's money may already be on its way, so the server refuses this too
+  const cancelLater = !!order.express && isSeller && !payClosed;
   const isUrgent  = minsLeft !== null && minsLeft < 5;
 
   return (
@@ -184,19 +192,19 @@ export default function OrderDetailPage() {
               <StatusBadge status={order.status as OrderStatus} />
             </div>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              {new Date(order.createdAt).toLocaleString()} · {isBuyer ? 'You are buying' : 'You are selling'}
+              {new Date(order.createdAt).toLocaleString()} · {isBuyer ? 'You are buying' : 'You are selling'}{order.express && ' · ⚡ Express'}
             </p>
           </div>
 
           {/* Countdown */}
-          {minsLeft !== null && isActive && order.status === 'payment_pending' && (
+          {minsLeft !== null && isActive && (order.status === 'payment_pending' || releasing) && (
             <div className="px-4 py-2 rounded-xl text-sm font-mono"
               style={{
                 background: isUrgent ? 'rgba(239,68,68,0.1)' : 'rgba(234,179,8,0.1)',
                 border:     `1px solid ${isUrgent ? 'rgba(239,68,68,0.3)' : 'rgba(234,179,8,0.3)'}`,
                 color:      isUrgent ? '#f87171' : '#facc15',
               }}>
-              ⏱ {minsLeft} min remaining
+              ⏱ {payLate ? 'Time to pay is up' : `${minsLeft} min ${releasing ? 'to release' : 'remaining'}`}
             </div>
           )}
         </div>
@@ -303,8 +311,8 @@ export default function OrderDetailPage() {
               </div>
             </div>
 
-            {/* Buyer payment instructions — shown when buyer needs to pay */}
-            {isBuyer && order.status === 'payment_pending' && sellerPaymentDetail && (
+            {/* Buyer payment instructions — shown while the buyer can still pay in time */}
+            {isBuyer && order.status === 'payment_pending' && !payLate && sellerPaymentDetail && (
               <div className="card p-6" style={{ borderColor: 'rgba(240,160,60,0.25)' }}>
                 <p className="font-bold mb-4" style={{ fontFamily: 'var(--font-display)', color: 'var(--pi-gold)' }}>
                   💳 Send Payment To
@@ -488,7 +496,15 @@ export default function OrderDetailPage() {
                 <p className="text-xs font-medium mb-2" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>ACTIONS</p>
 
                 {/* ── Buyer: confirm payment sent ── */}
-                {isBuyer && order.status === 'payment_pending' && (
+                {isBuyer && payLate && (
+                  <div className="text-sm p-3 rounded-lg"
+                    style={{ background: 'rgba(239,68,68,0.07)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
+                    {payClosed
+                      ? 'It is too late to pay for this order, so do not send money now. Already sent it? Raise a dispute and an admin will check your receipt. Not paid? Cancel the order.'
+                      : `The time to pay is up. Already sent the money? Tap “I’ve Paid” before ${cutoffTime}. After that the seller can cancel. If you have not paid, cancel the order.`}
+                  </div>
+                )}
+                {isBuyer && order.status === 'payment_pending' && !payClosed && (
                   <button onClick={() => doAction('confirm_payment')} disabled={!!actionLoading}
                     className="w-full py-3 rounded-xl font-semibold text-sm"
                     style={{ background: 'rgba(34,197,94,0.15)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.3)' }}>
@@ -520,7 +536,11 @@ export default function OrderDetailPage() {
                 {isSeller && order.status === 'payment_pending' && (
                   <div className="text-sm p-3 rounded-lg text-center"
                     style={{ background: 'rgba(234,179,8,0.07)', color: '#facc15', border: '1px solid rgba(234,179,8,0.15)' }}>
-                    ⏳ Waiting for buyer to send payment…
+                    {payClosed
+                      ? 'The buyer has not paid in time. Check your account first. If no money arrived, you can cancel. If it did, raise a dispute so an admin can release the Pi.'
+                      : payLate
+                      ? `The buyer has not marked the order as paid in time, but can still do so until ${cutoffTime}.`
+                      : '⏳ Waiting for buyer to send payment…'}
                   </div>
                 )}
                 {isBuyer && order.status === 'payment_sent' && order.escrow.status !== 'releasing' && (
@@ -533,7 +553,7 @@ export default function OrderDetailPage() {
                 <div className="border-t pt-3 space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
 
                   {/* Dispute — a buyer must mark the order as paid first */}
-                  {isBuyer && order.status === 'payment_pending' ? (
+                  {isBuyer && order.status === 'payment_pending' && !payClosed ? (
                     <p className="text-xs text-center" style={{ color: 'var(--text-secondary)' }}>
                       Already sent the money? Tap “I’ve Paid” first. You can then raise a dispute if there’s a problem.
                     </p>
@@ -564,7 +584,12 @@ export default function OrderDetailPage() {
                   )}
 
                   {/* Cancel — only before payment sent */}
-                  {order.status === 'payment_pending' && (
+                  {order.status === 'payment_pending' && cancelLater && (
+                    <p className="text-xs text-center" style={{ color: 'var(--text-secondary)' }}>
+                      You can cancel after {cutoffTime} if the buyer has not marked the order as paid.
+                    </p>
+                  )}
+                  {order.status === 'payment_pending' && !cancelLater && (
                     !showCancel ? (
                       <button onClick={() => setShowCancel(true)} className="btn-ghost w-full py-2.5 text-sm">
                         Cancel Order
@@ -620,6 +645,11 @@ export default function OrderDetailPage() {
                     : order.status === 'refunded' ? '⚖️ Dispute Resolved: Pi Returned to Seller'
                     : '✕ Order Cancelled'}
                 </h3>
+                {order.status === 'cancelled' && order.express && isBuyer && (
+                  <p className="text-sm mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Do not send money for this order. If you had already paid, contact <SupportContact /> with your receipt.
+                  </p>
+                )}
                 {(order.cancelReason || order.disputeReason) && (
                   <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                     {order.cancelReason ?? order.disputeReason}

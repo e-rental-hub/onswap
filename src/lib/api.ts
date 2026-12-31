@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { NewPaymentMethodDetail, PaymentMethodDetail, PaymentInfo, PiWalletAddress, NewPiWalletAddress, PaymentMethodEnum, AdTypeEnum, AdType, PaymentMethodType, CurrencyEnum, INotificationSettings, DisputeDecision, DisputeResponse, DisputeSummary, AdminUserResponse, AdminUserSummary } from '@/types';
+import { NewPaymentMethodDetail, PaymentMethodDetail, PaymentInfo, PiWalletAddress, NewPiWalletAddress, PaymentMethodEnum, AdTypeEnum, AdType, PaymentMethodType, CurrencyEnum, INotificationSettings, DisputeDecision, DisputeResponse, DisputeSummary, AdminUserResponse, AdminUserSummary, ExpressAdminResponse, ExpressDeskResponse, ExpressMarket, ExpressMarketSettings, ExpressSide } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
@@ -177,4 +177,20 @@ export const adminApi = {
   // Releasing Pi waits for the blockchain, like ordersApi.updateStatus
   resolveDispute: (id: string, data: { decision: DisputeDecision; reason: string }) =>
     apiClient.post<DisputeResponse>(`/admin/disputes/${id}/resolve`, data, { timeout: 90_000 }),
+};
+
+// ─── Express ──────────────────────────────────────────────────────────────────
+
+export const expressApi = {
+  getMarket:   (currency: CurrencyEnum) => apiClient.get<{ market: ExpressMarket }>('/express/market', { params: { currency } }),
+  createOrder: (data: { side: ExpressSide; currency: CurrencyEnum; piAmount: number; expectedPrice: number; accountId?: string; walletId?: string }) =>
+    apiClient.post<{ orderId: string }>('/express/orders', data, { timeout: 30_000 }),
+  getDesk:     () => apiClient.get<ExpressDeskResponse>('/express/trader'),
+  updateDesk:  (data: { available?: boolean; accountId?: string; walletId?: string }) => apiClient.patch<ExpressDeskResponse>('/express/trader', data),
+  getSettings: () => apiClient.get<ExpressAdminResponse>('/express/admin'),
+  updateMarket:(currency: CurrencyEnum, data: ExpressMarketSettings) => apiClient.put<ExpressAdminResponse>(`/express/admin/markets/${currency}`, data),
+  acceptPrice: (currency: CurrencyEnum, price: number) => apiClient.post<ExpressAdminResponse>(`/express/admin/markets/${currency}/price`, { price }),
+  allowTrader: (id: string) => apiClient.post<ExpressAdminResponse>(`/express/admin/traders/${id}/allow`),
+  addTrader:   (username: string) => apiClient.post<ExpressAdminResponse & { added: { username: string; currency: CurrencyEnum } }>('/express/admin/traders', { username }),
+  removeTrader:(id: string) => apiClient.delete<ExpressAdminResponse>(`/express/admin/traders/${id}`),
 };

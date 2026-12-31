@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/useToast";
 import { CURRENCIES } from "@/lib/constants";
+import { apiError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { CurrencyEnum } from "@/types";
 
@@ -12,6 +14,7 @@ export function CurrencyModal({
 }) {
   const { setUserCurrency, setPreferredCurrency, preferredCurrency } = useAuth();
   const { showToast } = useToast();
+  const [refusal, setRefusal] = useState('');
 
   // ── Save selected Currency ─────────────────────────────────────────────────────────
   const handleSaveCurrency = async (currency: CurrencyEnum) => {
@@ -19,17 +22,21 @@ export function CurrencyModal({
       return;
     }
     
+    setRefusal('');
     try {
       await setUserCurrency(currency);
       showToast('selected currency saved as default')
     } catch (e) {
+      // Express traders must keep their currency, so say why and change nothing
+      if ((e as { response?: { status?: number } })?.response?.status === 409) {
+        setRefusal(apiError(e, 'You cannot change your currency right now.').message);
+        return;
+      }
       showToast('Failed to save selected currency', true);
       logger.error('error changing currency:', e);
-    } finally {
-      const selectedCurrency = CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
-      setPreferredCurrency(selectedCurrency);
-      onClose();
     }
+    setPreferredCurrency(CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0]);
+    onClose();
   };
 
   return (
@@ -56,6 +63,7 @@ export function CurrencyModal({
           <p style={{ fontWeight: 700, fontSize: '16px', color: 'var(--text-primary)' }}>Select Currency</p>
           <button onClick={onClose} style={{ color: 'var(--text-muted)', fontSize: '20px', lineHeight: 1, background: 'none', border: 'none', cursor: 'pointer' }}>×</button>
         </div>
+        {refusal && <p role="alert" className="text-sm mb-4" style={{ color: '#f87171' }}>{refusal}</p>}
         <div
           className="currency-list"
           style={{
